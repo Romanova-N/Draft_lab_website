@@ -5,4 +5,5 @@ journal: "JoVE"
 links:
   - label: "Link to article and video"
     url: "https://dx.doi.org/10.3791/63148"
-topics: ["in-utero-genetics"]
+topics:
+  - src/content/research/in-utero-genetics.md

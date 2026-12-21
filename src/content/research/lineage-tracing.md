@@ -9,8 +9,8 @@ imageBackground: "#ffffff"
 imageWide: true
 links: []
 keyPapers:
-  - 2025-de-haan-ectoderm-barcoding-reveals
-  - 2026-he-in-utero-barcoding
+  - src/content/publications/2025-de-haan-ectoderm-barcoding-reveals.yaml
+  - src/content/publications/2026-he-in-utero-barcoding.yaml
 ---
 
 We follow the descendants of single embryonic cells to learn which progenitors give rise to which cell types. Heritable DNA barcodes delivered in utero are read out with single-cell sequencing, linking each differentiated cell to its progenitor and its sister cells. With this approach we have resolved clonal relationships between diverse ectodermal derivatives, and we are currently exploring the clonality of the mesoderm.

@@ -5,4 +5,5 @@ journal: "JoVE"
 links:
   - label: "Link to article"
     url: "https://dx.doi.org/10.3791/62941"
-topics: ["alagille-notch"]
+topics:
+  - src/content/research/alagille-notch.md

@@ -6,4 +6,5 @@ details: "On the cover"
 links:
   - label: "Link to article"
     url: "https://doi.org/10.1111/liv.15789"
-topics: ["alagille-notch"]
+topics:
+  - src/content/research/alagille-notch.md

@@ -1,0 +1,8 @@
+name: Tropicarium
+institution: Kolmården, Sweden
+note: Research on the hearing organ of crocodiles and its regeneration.
+url: https://www.tropicarium.se/about-3-5
+logo: ../../assets/collaborators/tropicarium.png
+projects:
+- src/content/research/inner-ear-regeneration.md
+order: 1

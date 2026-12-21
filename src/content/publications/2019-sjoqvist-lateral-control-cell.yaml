@@ -5,4 +5,5 @@ journal: "Developmental Biology"
 links:
   - label: "Link to article"
     url: "https://www.sciencedirect.com/science/article/pii/S0012160617304967"
-topics: ["alagille-notch"]
+topics:
+  - src/content/research/alagille-notch.md

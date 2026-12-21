@@ -11,17 +11,15 @@ Home reworked after first review: hero buttons Research + News, interactive UMAP
 topic cards, new Meet the lab text with a link to Contact, Join us moved to the new Contact page.
 All content was copied from the old site (anderssonlab.com) into `src/content/`. Missing content is marked
 `[PLACEHOLDER: ...]`. `npm run build` passes without errors or warnings. Not yet reviewed in a browser by a person.
-CMS test prepared (2026-12-21): Pages CMS with a News form only (`.pages.yml`), publishing workflow
-(`.github/workflows/deploy.yml`), test copies on `github.io` hidden from search engines. Not yet in git, not yet online:
-the agent's sandbox cannot create the `.git` folder, so I run the git commands myself.
+Online for testing in my personal GitHub account (first push 2026-12-21; I push, the agent cannot write to `.git`).
+CMS (Pages CMS) prepared for all sections on 2026-12-21: News, Team and alumni, Research (projects, publications,
+collaborations), Data & code, Funding, Page texts. Not yet tried in the CMS app beyond the first News test.
 
 ## Next step
 
-1. Me: test the CMS in my personal GitHub account (public repository, e.g. `andersson-lab-website`): run the git
-   commands, push, set Settings → Pages → Source to "GitHub Actions", sign in at app.pagescms.org, add and edit news,
-   invite a second email address as editor.
-2. From what the test shows: adjust the News form, then add forms for the other sections (see "CMS" below), and
-   write `README.md` for editors and maintainers.
+1. Me: `git pull` (the CMS saves on GitHub), then commit and push the all-sections version; try every section in
+   the CMS, also as an invited editor (second email address).
+2. Adjust the forms from what the test shows, then write `README.md` for editors and maintainers.
 
 ## Build steps
 
@@ -31,7 +29,7 @@ the agent's sandbox cannot create the `.git` folder, so I run the git commands m
 | 2 | Home page | draft done | light colour still to choose |
 | 3 | Research, News, Team, Data & code pages and content collections | draft done | |
 | 4 | Content migration from the current site | done for Home, Lab members, Publications, Funding, Contact | |
-| 5 | CMS for lab members | test: News form | Pages CMS (hosted); other sections after the test |
+| 5 | CMS for lab members | all sections prepared | Pages CMS (hosted); to be tested in the app |
 | 6 | GitHub repository, Pages deployment | workflow ready | test in my personal account first |
 | 7 | Domain | planned | |
 | 8 | `docs/redesign_guide.md`, `README.md` for maintainers | planned | |
@@ -124,10 +122,13 @@ the agent's sandbox cannot create the `.git` folder, so I run the git commands m
   illustration; KI plum would clash with the blue logo unless the logo is recoloured).
 - **Domain.** The current site runs at anderssonlab.com. Who controls that domain? If the lab keeps it, its DNS
   settings are pointed to GitHub Pages at launch. Until then the site is tested at the free `github.io` address.
-- **CMS, after the test.** Planned preparation for the other sections: dropdowns instead of typed file names
-  (key papers, topics, partners' projects, highlights), one file per alumnus/funder/partner/dataset instead of long
-  lists, a "moved to alumni" switch, page intros out of the code, research projects editable but not addable.
-  Commit identity stays "app" (default): with "user", editors' email addresses would appear in the public history.
+- **CMS structure (2026-12-21).** One file per item everywhere; links between items (key papers, project tags,
+  partners' projects, highlights, new members, data per paper) are dropdowns that save file paths. Alumni are Team
+  files with status "alumni", sorted by the last year in "Time in the lab": Elisabeth Verboven and Paulina
+  Zydowicz-Machtel have no years, so they are listed last; add their years. Research projects can be edited, not
+  added or removed (each has a place in the home visuals). Animations, `order` and `imageBackground` of projects are
+  not in the form. 21 funders with "Not shown" are kept from the old site. Commit identity stays "app": with "user",
+  editors' email addresses would appear in the public history.
 - **Unused files that would become public** with the repository: portraits of Moinul and Parag (former members),
   `news/2024-12-erc.jpg`, `funders/kaw.png`, and the unused components listed above. Delete before pushing (needs my OK).
 - **Publications.** Kept by hand in the CMS, or filled from PubMed/ORCID with a script? A script saves work but

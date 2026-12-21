@@ -6,26 +6,30 @@ import Section from '../components/Section.astro';
 import PersonCard from '../components/PersonCard.astro';
 import OriginsMap from '../components/OriginsMap.astro';
 
-const site = (await getEntry('site', 'site'))!.data;
+const site = (await getEntry('site', 'site'))!.data.team;
 // The PI first (order 1), then everyone alphabetically by surname (the last word of the name unless `surname` is set)
 const surname = (p: { name: string; surname?: string }) => p.surname ?? p.name.split(' ').at(-1) ?? p.name;
-const team = (await getCollection('team')).sort(
+const team = (await getCollection('team', (p) => p.data.status === 'current')).sort(
   (a, b) => a.data.order - b.data.order || surname(a.data).localeCompare(surname(b.data)),
 );
-const alumni = await getCollection('alumni');
+// Alumni, most recent first: by the last year in their period ("Postdoc 2021–2025" -> 2025); without a year last
+const lastYear = (period = '') => Math.max(0, ...(period.match(/\b(19|20)\d\d\b/g) ?? []).map(Number));
+const alumni = (await getCollection('team', (p) => p.data.status === 'alumni')).sort(
+  (a, b) => lastYear(b.data.period) - lastYear(a.data.period) || a.data.name.localeCompare(b.data.name),
+);
 ---
 
-<BaseLayout title="Team" description={site.labIntro}>
-  <PageHeader eyebrow="Team" title="The people behind the science" intro={site.labIntro} />
+<BaseLayout title="Team" description={site.intro}>
+  <PageHeader eyebrow="Team" title={site.title} intro={site.intro} />
 
   <Section>
     <div class="team-grid">
       {team.map((person) => <PersonCard person={person} />)}
     </div>
-    <OriginsMap people={team} prompt={site.originsPrompt} />
+    <OriginsMap people={team} prompt={site.mapPrompt} />
   </Section>
 
-  <Section tone="tint" eyebrow="Alumni" title="Where our alumni are now" intro="Former staff members, postdoctoral researchers and PhD students.">
+  <Section tone="tint" eyebrow="Alumni" title="Where our alumni are now" intro={site.alumniIntro}>
     <ul class="alumni">
       {
         alumni.map((a) => (

@@ -1,0 +1,8 @@
+name: Katja Petzold Lab
+institution: Uppsala University
+note: RNA structure and dynamics, studied with NMR spectroscopy.
+url: https://www.uu.se/en/department/medical-biochemistry-and-microbiology/research/petzold-katja
+logo: ../../assets/collaborators/uppsala-university.svg
+projects:
+- src/content/research/mirna-mrna-targeting.md
+order: 5

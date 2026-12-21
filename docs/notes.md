@@ -2,6 +2,20 @@
 
 Dated log of decisions and changes, newest first. Short entries; details belong in the code or `HANDOFF.md`.
 
+## 2026-12-21 (CMS: forms for all sections)
+
+- Lists split into one file per item: `src/content/funders/`, `collaborators/`, `data-code/`; `alumni.yaml` became
+  Team files with `status: alumni` (+ `period`, `now`); `site.yaml` became `src/content/site/site.yaml`, grouped by
+  page, now also holding the page headings and intros of News, Team, Data & code, Contact and the funding intro.
+- Links between items are stored as file paths (what the CMS dropdowns save), converted to ids in
+  `content.config.ts`. Empty form values ("" or null) count as not filled in; lists drop empty items.
+- Checks in the schema: current members need a role and a photo, alumni a period. Group photo moved to
+  `src/assets/home/`. News highlights: chosen news + a switch for the new-members card (after the first item).
+- `.pages.yml`: News, Team and alumni (country list from the map), Research → Projects / Publications /
+  Collaborations, Data & code, Funding, Page texts; six picture folders.
+- Checked in a scratch copy: all pages show the same text as before, except the alumni order (now most recent first);
+  form-like files with empty fields build; an incomplete person stops the build with a clear message.
+
 ## 2026-12-21 (CMS test: Pages CMS, News only)
 
 - `.pages.yml`: News form (title, date, category, draft, picture + description, new lab members, link, text);

@@ -1,38 +1,47 @@
-# Pages CMS (https://pagescms.org): which content lab members can edit, and how the forms look.
-# Field names must match src/content.config.ts. First test: News only; more sections follow.
+# Pages CMS (https://pagescms.org): what lab members can edit, and how the forms look.
+# Field names must match src/content.config.ts, which checks every save: if a file is incomplete, the site is not
+# published and the last good version stays online. Layout and design are not editable here (they are code).
 settings:
   content:
-    merge: true # keep any keys in a file that this form does not describe
+    merge: true # keep any keys in a file that a form does not describe
 
+# Picture folders. "output" is the path written into the content files (relative to them).
 media:
-  - name: news
-    label: News pictures
-    input: src/assets/news
-    output: ../../assets/news # the path written into the news file
-    categories: [image]
-    rename: safe
-    maxsize: 5MB
+  - { name: news, label: News pictures, input: src/assets/news, output: ../../assets/news, categories: [image], rename: safe, maxsize: 5MB }
+  - { name: team, label: Portraits, input: src/assets/team, output: ../../assets/team, categories: [image], rename: safe, maxsize: 5MB }
+  - { name: research, label: Research pictures, input: src/assets/research, output: ../../assets/research, categories: [image], rename: safe, maxsize: 5MB }
+  - { name: home, label: Home page pictures, input: src/assets/home, output: ../../assets/home, categories: [image], rename: safe, maxsize: 5MB }
+  - { name: funders, label: Funder logos, input: src/assets/funders, output: ../../assets/funders, categories: [image], rename: safe, maxsize: 2MB }
+  - { name: partners, label: Partner logos, input: src/assets/collaborators, output: ../../assets/collaborators, categories: [image], rename: safe, maxsize: 2MB }
+
+components:
+  link:
+    type: object
+    fields:
+      - { name: label, label: Text, type: string, required: true }
+      - name: url
+        label: Address (URL)
+        type: string
+        required: true
+        pattern: { regex: '^https?://.+', message: 'Start with https://' }
 
 content:
+  # ---------------------------------------------------------------- News
   - name: news
     label: News
+    icon: News01
     type: collection
     path: src/content/news
     filename: '{date}-{primary}.md'
-    create:
-      label: Add a news item
+    create: { label: Add a news item }
     view:
       fields: [title, date, category, draft]
       primary: title
       sort: [date, title]
       search: [title]
-      default:
-        sort: date
-        order: desc
+      default: { sort: date, order: desc }
     fields:
-      - name: title
-        type: string
-        required: true
+      - { name: title, type: string, required: true }
       - name: date
         type: date
         required: true
@@ -52,12 +61,12 @@ content:
       - name: draft
         type: boolean
         default: false
-        description: 'On: saved, but **not shown** on the website. The website is public on GitHub, so do not put confidential news here, even as a draft.'
+        description: 'On: saved, but **not shown** on the website. The project is public on GitHub, so do not put confidential news here, even as a draft.'
       - name: image
+        label: Picture
         type: image
         description: Optional. Landscape photos work best.
-        options:
-          media: news
+        options: { media: news }
       - name: imageAlt
         label: Picture description
         type: string
@@ -65,30 +74,578 @@ content:
       - name: people
         label: New lab members
         type: reference
-        description: Only for "New lab members" news. Their portraits from the Team page are shown instead of a picture.
-        options:
-          collection: team
-          multiple: true
+        description: Only for "New lab members" news. Their portraits from the Team are shown instead of a picture. Add the person under Team first.
+        options: { collection: team, multiple: true, label: '{name}', search: name }
       - name: link
-        type: object
-        description: Optional button under the text, e.g. to the paper.
-        fields:
-          - { name: label, type: string, description: 'Button text, e.g. "Read the paper"' }
-          - { name: url, label: Address (URL), type: string, pattern: { regex: '^https?://.+', message: 'Start with https://' } }
-      - name: body
-        label: Text
-        type: rich-text
-        required: true
+        component: link
+        description: Optional button under the text, e.g. "Read the paper".
+      - { name: body, label: Text, type: rich-text, required: true }
 
-  # Only so that news can pick new lab members. Read-only for now; editing the team comes in a later step.
+  # ---------------------------------------------------------------- Team
   - name: team
-    label: Team (read-only for now)
+    label: Team and alumni
+    icon: UserGroup
     type: collection
     path: src/content/team
-    operations: false
+    filename: '{primary}.md'
+    create: { label: Add a person }
     view:
-      fields: [name, role]
+      fields: [name, status, role, period]
       primary: name
+      sort: [name, status]
+      search: [name, role, period]
+      default: { sort: name, order: asc }
     fields:
-      - { name: name, type: string, readonly: true }
-      - { name: role, type: string, readonly: true }
+      - { name: name, label: Full name, type: string, required: true }
+      - name: status
+        type: select
+        required: true
+        default: current
+        description: 'When someone leaves the lab: choose **Former member**, fill in "Time in the lab" and, if known, "Now". The rest can stay.'
+        options:
+          values:
+            - { value: current, label: Current member }
+            - { value: alumni, label: Former member (alumni) }
+      - name: role
+        type: string
+        description: 'Current members, required. E.g. "PhD student", "Postdoc".'
+      - name: photo
+        type: image
+        description: 'Current members, required. Portrait, upright (about 4 : 5). Only with the person''s consent.'
+        options: { media: team }
+      - name: photoAlt
+        label: Photo description
+        type: string
+        description: 'E.g. "Portrait of Yue Meng".'
+      - name: country
+        type: select
+        description: Where the person comes from, for the map on the Team page. Leave empty to keep them off the map; only with their consent.
+        options:
+          placeholder: Not on the map
+          values:
+              - "Afghanistan"
+              - "Albania"
+              - "Algeria"
+              - "American Samoa"
+              - "Andorra"
+              - "Angola"
+              - "Antigua and Barb."
+              - "Argentina"
+              - "Armenia"
+              - "Aruba"
+              - "Ashmore and Cartier Is."
+              - "Australia"
+              - "Austria"
+              - "Azerbaijan"
+              - "Bahamas"
+              - "Bahrain"
+              - "Bangladesh"
+              - "Barbados"
+              - "Belarus"
+              - "Belgium"
+              - "Belize"
+              - "Benin"
+              - "Bermuda"
+              - "Bhutan"
+              - "Bolivia"
+              - "Bosnia and Herz."
+              - "Botswana"
+              - "Br. Indian Ocean Ter."
+              - "Brazil"
+              - "British Virgin Is."
+              - "Brunei"
+              - "Bulgaria"
+              - "Burkina Faso"
+              - "Burundi"
+              - "Cabo Verde"
+              - "Cambodia"
+              - "Cameroon"
+              - "Canada"
+              - "Cayman Is."
+              - "Central African Rep."
+              - "Chad"
+              - "Chile"
+              - "China"
+              - "Colombia"
+              - "Comoros"
+              - "Congo"
+              - "Cook Is."
+              - "Costa Rica"
+              - "Croatia"
+              - "Cuba"
+              - "Curaçao"
+              - "Cyprus"
+              - "Czechia"
+              - "Côte d'Ivoire"
+              - "Dem. Rep. Congo"
+              - "Denmark"
+              - "Djibouti"
+              - "Dominica"
+              - "Dominican Rep."
+              - "Ecuador"
+              - "Egypt"
+              - "El Salvador"
+              - "Eq. Guinea"
+              - "Eritrea"
+              - "Estonia"
+              - "eSwatini"
+              - "Ethiopia"
+              - "Faeroe Is."
+              - "Falkland Is."
+              - "Fiji"
+              - "Finland"
+              - "Fr. Polynesia"
+              - "Fr. S. Antarctic Lands"
+              - "France"
+              - "Gabon"
+              - "Gambia"
+              - "Georgia"
+              - "Germany"
+              - "Ghana"
+              - "Greece"
+              - "Greenland"
+              - "Grenada"
+              - "Guam"
+              - "Guatemala"
+              - "Guernsey"
+              - "Guinea"
+              - "Guinea-Bissau"
+              - "Guyana"
+              - "Haiti"
+              - "Heard I. and McDonald Is."
+              - "Honduras"
+              - "Hong Kong"
+              - "Hungary"
+              - "Iceland"
+              - "India"
+              - "Indian Ocean Ter."
+              - "Indonesia"
+              - "Iran"
+              - "Iraq"
+              - "Ireland"
+              - "Isle of Man"
+              - "Italy"
+              - "Jamaica"
+              - "Japan"
+              - "Jordan"
+              - "Kazakhstan"
+              - "Kenya"
+              - "Kiribati"
+              - "Kosovo"
+              - "Kuwait"
+              - "Kyrgyzstan"
+              - "Laos"
+              - "Latvia"
+              - "Lebanon"
+              - "Lesotho"
+              - "Liberia"
+              - "Libya"
+              - "Liechtenstein"
+              - "Lithuania"
+              - "Luxembourg"
+              - "Madagascar"
+              - "Malawi"
+              - "Malaysia"
+              - "Maldives"
+              - "Mali"
+              - "Malta"
+              - "Marshall Is."
+              - "Mauritania"
+              - "Mauritius"
+              - "Mexico"
+              - "Micronesia"
+              - "Moldova"
+              - "Monaco"
+              - "Mongolia"
+              - "Morocco"
+              - "Mozambique"
+              - "Myanmar"
+              - "N. Mariana Is."
+              - "Namibia"
+              - "Nauru"
+              - "Nepal"
+              - "Netherlands"
+              - "New Caledonia"
+              - "New Zealand"
+              - "Nicaragua"
+              - "Niger"
+              - "Nigeria"
+              - "Niue"
+              - "Norfolk Island"
+              - "North Korea"
+              - "Norway"
+              - "Oman"
+              - "Pakistan"
+              - "Palau"
+              - "Palestine"
+              - "Panama"
+              - "Papua New Guinea"
+              - "Paraguay"
+              - "Peru"
+              - "Philippines"
+              - "Pitcairn Is."
+              - "Poland"
+              - "Portugal"
+              - "Romania"
+              - "Russia"
+              - "Rwanda"
+              - "S. Geo. and the Is."
+              - "S. Sudan"
+              - "Saint Helena"
+              - "Samoa"
+              - "San Marino"
+              - "Saudi Arabia"
+              - "Senegal"
+              - "Serbia"
+              - "Seychelles"
+              - "Siachen Glacier"
+              - "Sierra Leone"
+              - "Singapore"
+              - "Sint Maarten"
+              - "Slovakia"
+              - "Slovenia"
+              - "Solomon Is."
+              - "Somalia"
+              - "Somaliland"
+              - "South Africa"
+              - "South Korea"
+              - "Spain"
+              - "Sri Lanka"
+              - "St. Pierre and Miquelon"
+              - "Sudan"
+              - "Suriname"
+              - "Sweden"
+              - "Switzerland"
+              - "Syria"
+              - "São Tomé and Principe"
+              - "Taiwan"
+              - "Tajikistan"
+              - "Tanzania"
+              - "Thailand"
+              - "Timor-Leste"
+              - "Togo"
+              - "Tonga"
+              - "Tunisia"
+              - "Turkey"
+              - "Turkmenistan"
+              - "Turks and Caicos Is."
+              - "Tuvalu"
+              - "U.S. Virgin Is."
+              - "Uganda"
+              - "Ukraine"
+              - "United Arab Emirates"
+              - "United Kingdom"
+              - "United States of America"
+              - "Uruguay"
+              - "Uzbekistan"
+              - "Vanuatu"
+              - "Vatican"
+              - "Venezuela"
+              - "Vietnam"
+              - "W. Sahara"
+              - "Wallis and Futuna Is."
+              - "Yemen"
+              - "Zambia"
+              - "Zimbabwe"
+              - "Åland"
+      - name: body
+        label: Bio
+        type: rich-text
+        description: A few sentences, shown when visitors click the photo.
+      - name: period
+        label: Time in the lab (alumni)
+        type: string
+        description: 'Former members, required: role and years, e.g. "Postdoc 2021–2025". Alumni are listed by the last year, most recent first.'
+      - name: now
+        label: Now (alumni)
+        type: string
+        description: 'Current position, e.g. "Postdoc at Aarhus University". Leave empty if unknown.'
+      - name: surname
+        type: string
+        description: Only if the surname is not the last word of the full name (e.g. "Santiago Rivera"). The team is sorted by surname.
+      - name: order
+        type: number
+        description: Leave empty (sorted by surname). 1 = always first, for the PI.
+
+  # ---------------------------------------------------------------- Research
+  - name: research-group
+    label: Research
+    type: group
+    items:
+      - name: research
+        label: Projects
+        icon: Microscope
+        type: collection
+        path: src/content/research
+        operations: { create: false, rename: false, delete: false }
+        view:
+          fields: [title]
+          primary: title
+          sort: [order]
+          default: { sort: order, order: asc }
+        fields:
+          - { name: title, type: string, required: true }
+          - name: summary
+            type: text
+            required: true
+            description: One or two sentences, shown on the home page.
+          - name: body
+            label: Text
+            type: rich-text
+            description: The longer description on the Research page.
+          - name: image
+            label: Picture
+            type: image
+            description: A photo or figure. It replaces the animation, if the project has one.
+            options: { media: research }
+          - name: imageAlt
+            label: Picture description
+            type: string
+            description: What the picture shows, for people who cannot see it.
+          - name: imageFit
+            label: Picture fit
+            type: select
+            default: cover
+            options:
+              values:
+                - { value: cover, label: Fill the frame (photos; edges may be cut) }
+                - { value: contain, label: Show the whole picture (figures and diagrams) }
+          - name: imageWide
+            label: Wide picture
+            type: boolean
+            description: 'On: the picture gets the wider column on the Research page, for detailed figures.'
+          - name: keyPapers
+            label: Key papers
+            type: reference
+            description: Up to 2, shown under the project. Empty = the two newest papers tagged with this project.
+            options: { collection: publications, multiple: true, max: 2, label: '{year} · {title}', search: 'title,authors' }
+          - name: links
+            label: Extra links
+            type: object
+            list: true
+            fields:
+              - { name: label, label: Text, type: string, required: true }
+              - { name: url, label: Address (URL), type: string, required: true, pattern: { regex: '^https?://.+', message: 'Start with https://' } }
+
+      - name: publications
+        label: Publications
+        icon: Book02
+        type: collection
+        path: src/content/publications
+        filename: '{year}-{primary}.yaml'
+        create: { label: Add a publication }
+        view:
+          fields: [year, title, journal]
+          primary: title
+          sort: [year, title]
+          search: [title, authors, journal]
+          default: { sort: year, order: desc }
+        fields:
+          - { name: year, type: number, required: true }
+          - name: authors
+            type: text
+            required: true
+            description: 'As printed, e.g. "Kosek DM, Petzold K, Andersson ER†". † = corresponding author, * or # = equal contribution. Emma''s name is shown in bold automatically.'
+          - { name: title, type: string, required: true }
+          - { name: journal, type: string, required: true, description: 'E.g. "Nucleic Acids Research", or "bioRxiv" for a preprint.' }
+          - { name: details, type: string, description: 'Optional, e.g. "Review", "On the cover".' }
+          - { name: pmid, label: PubMed ID, type: string, description: Optional. Numbers only. }
+          - name: links
+            type: object
+            list: true
+            description: 'Usually one: "Link to article" with the DOI address (https://doi.org/...).'
+            fields:
+              - { name: label, label: Text, type: string, required: true, default: Link to article }
+              - { name: url, label: Address (URL), type: string, required: true, pattern: { regex: '^https?://.+', message: 'Start with https://' } }
+          - name: topics
+            label: Research projects
+            type: reference
+            description: The projects this paper belongs to. It may then be shown as a key paper there.
+            options: { collection: research, multiple: true, label: '{title}', search: title }
+
+      - name: collaborators
+        label: Collaborations
+        icon: Agreement02
+        type: collection
+        path: src/content/collaborators
+        filename: '{primary}.yaml'
+        create: { label: Add a collaboration }
+        view:
+          fields: [name, institution, order]
+          primary: name
+          sort: [order, name]
+          default: { sort: order, order: asc }
+        fields:
+          - { name: name, type: string, required: true, description: 'Lab, people or institution, e.g. "Katja Petzold Lab".' }
+          - { name: institution, type: string, required: true, description: 'E.g. "Uppsala University".' }
+          - { name: note, label: What they work on, type: string, description: One line. }
+          - name: url
+            label: Website (URL)
+            type: string
+            pattern: { regex: '^(https?://.+)?$', message: 'Start with https://' }
+          - name: logo
+            type: image
+            description: Optional. A logo with a transparent or white background.
+            options: { media: partners }
+          - name: projects
+            label: Research projects
+            type: reference
+            description: The projects this collaboration belongs to; shown in those projects.
+            options: { collection: research, multiple: true, label: '{title}', search: title }
+          - { name: order, type: number, description: 'Position of the card: smaller numbers first.' }
+
+  # ---------------------------------------------------------------- Data & code
+  - name: data-code
+    label: Data & code
+    icon: Database
+    type: collection
+    path: src/content/data-code
+    filename:
+      template: 'data-{year}-{month}-{day}.yaml'
+      field: create
+    create: { label: Add data for a paper }
+    view:
+      fields: [publication, note]
+      primary: publication
+    fields:
+      - name: publication
+        label: Paper
+        type: reference
+        required: true
+        description: Add the paper under Research → Publications first.
+        options: { collection: publications, label: '{year} · {title}', search: 'title,authors' }
+      - name: note
+        type: string
+        description: 'Optional, e.g. "The data will be available upon publication."'
+      - name: items
+        label: Datasets and code
+        type: object
+        list: true
+        fields:
+          - name: type
+            type: select
+            required: true
+            options: { values: [{ value: data, label: Data }, { value: code, label: Code }] }
+          - { name: repository, type: string, required: true, description: 'E.g. ArrayExpress, GEO, Zenodo, GitHub.' }
+          - { name: name, type: string, required: true, description: Accession number, DOI or repository name. }
+          - { name: description, type: string }
+          - { name: url, label: Address (URL), type: string, required: true, pattern: { regex: '^https?://.+', message: 'Start with https://' } }
+
+  # ---------------------------------------------------------------- Funding
+  - name: funders
+    label: Funding
+    icon: Award01
+    type: collection
+    path: src/content/funders
+    filename: '{primary}.yaml'
+    create: { label: Add a grant or prize }
+    view:
+      fields: [name, tier, year, label]
+      primary: name
+      sort: [tier, year, name]
+      search: [name, note]
+      default: { sort: tier, order: desc }
+    fields:
+      - { name: name, type: string, required: true, description: 'E.g. "ERC Consolidator Grant: LIMITLESS".' }
+      - name: tier
+        label: Where it is shown
+        type: select
+        required: true
+        default: current
+        options:
+          values:
+            - { value: featured, label: Large card on the home page }
+            - { value: current, label: List on the home page (year · name) }
+            - { value: additional, label: Not shown (kept for the record) }
+      - { name: year, type: number, description: 'List: the year the grant started or the prize was given.' }
+      - { name: label, label: Years (large cards), type: string, description: 'E.g. "2026–2031".' }
+      - { name: note, label: Description, type: text, description: 'Large cards: one sentence on the project. List: shown when hovering.' }
+      - name: url
+        label: Link (URL)
+        type: string
+        pattern: { regex: '^(https?://.+)?$', message: 'Start with https://' }
+      - name: logo
+        type: image
+        description: Large cards only.
+        options: { media: funders }
+      - { name: order, type: number, description: 'Large cards: their order, smaller numbers first.' }
+
+  # ---------------------------------------------------------------- Page texts
+  - name: site
+    label: Page texts
+    icon: TextFont
+    type: file
+    path: src/content/site/site.yaml
+    operations: { delete: false }
+    fields:
+      - name: home
+        label: Home page
+        type: object
+        fields:
+          - { name: eyebrow, label: Small line above the heading, type: string, required: true }
+          - { name: title, label: Heading, type: string, required: true }
+          - { name: subtitle, label: Sentence under the heading, type: text, required: true }
+          - { name: image, label: Picture next to the heading, type: image, required: true, options: { media: home } }
+          - { name: imageAlt, label: Picture description, type: string, required: true }
+          - { name: meetLabText, label: Meet the lab text, type: text, required: true }
+          - { name: groupPhoto, label: Group photo, type: image, required: true, options: { media: home } }
+          - { name: groupPhotoCaption, label: Group photo caption, type: string, required: true, description: Also the photo description. }
+          - { name: fundingIntro, label: Funding section intro, type: text, required: true }
+      - name: research
+        label: Research page
+        type: object
+        fields:
+          - { name: intro, label: Introduction, type: text, required: true }
+      - name: news
+        label: News page
+        type: object
+        fields:
+          - { name: title, label: Heading, type: string, required: true }
+          - { name: intro, label: Introduction, type: text, required: true }
+          - name: highlights
+            label: Highlights of the year
+            type: object
+            fields:
+              - { name: year, type: number, required: true }
+              - name: items
+                label: Highlighted news
+                type: reference
+                description: In this order.
+                options: { collection: news, multiple: true, label: '{title}', search: title }
+              - name: newMembersCard
+                label: Card with the new members
+                type: boolean
+                description: 'On: a card listing everyone who joined in that year, after the first highlight.'
+      - name: team
+        label: Team page
+        type: object
+        fields:
+          - { name: title, label: Heading, type: string, required: true }
+          - { name: intro, label: Introduction, type: text, required: true }
+          - { name: mapPrompt, label: Line above the map, type: string, required: true }
+          - { name: alumniIntro, label: Alumni introduction, type: string, required: true }
+      - name: dataCode
+        label: Data & code page
+        type: object
+        fields:
+          - { name: intro, label: Introduction, type: string, required: true }
+          - { name: githubUrl, label: Lab GitHub address, type: string, required: true }
+      - name: contact
+        label: Contact page
+        type: object
+        fields:
+          - { name: title, label: Heading, type: string, required: true }
+          - { name: intro, label: Introduction, type: text, required: true }
+          - { name: joinText, label: Join us text, type: text, required: true }
+          - { name: email, label: Email address, type: string, required: true, description: Use the institutional address. }
+          - { name: address, label: Street address, type: string, required: true }
+          - { name: mapQuery, label: Map search, type: string, required: true, description: What Google Maps searches for to place the pin. }
+      - name: lab
+        label: Lab name and affiliation (header, footer, contact)
+        type: object
+        fields:
+          - { name: name, label: Lab name, type: string, required: true }
+          - { name: tagline, type: string, required: true }
+          - { name: institution, type: string, required: true }
+          - { name: department, type: string, required: true }
+          - { name: location, label: Building and town, type: string, required: true, description: 'E.g. "BioMedicum, Solna". The part before the comma is also used on the Contact page ("Visit us at ...").' }

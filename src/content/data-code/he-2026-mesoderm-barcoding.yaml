@@ -1,0 +1,8 @@
+publication: src/content/publications/2026-he-in-utero-barcoding.yaml
+note: The data will be available upon publication.
+items:
+- type: code
+  repository: GitHub
+  name: He_et_al-Undirected-Clonal-Coupling-Network
+  description: Clonal coupling network analysis.
+  url: https://github.com/Emma-R-Andersson-Lab/He_et_al-Undirected-Clonal-Coupling-Network

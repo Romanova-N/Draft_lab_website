@@ -6,7 +6,7 @@ import Section from '../components/Section.astro';
 import TopicVisuals from '../components/viz/TopicVisuals.astro';
 import { url } from '../lib/url';
 
-const site = (await getEntry('site', 'site'))!.data;
+const site = (await getEntry('site', 'site'))!.data.home;
 const funders = (await getCollection('funders')).sort((a, b) => a.data.order - b.data.order);
 const featured = funders.filter((f) => f.data.tier === 'featured');
 // newest first
@@ -15,21 +15,21 @@ const current = funders
   .sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0));
 ---
 
-<BaseLayout title="Home" description={site.heroSubtitle}>
+<BaseLayout title="Home" description={site.subtitle}>
   <!-- 1. Who we are -->
   <section class="hero">
     <div class="container hero-grid">
       <div class="hero-text" data-reveal>
-        <span class="eyebrow">{site.heroEyebrow}</span>
-        <h1>{site.heroTitle}</h1>
-        <p class="hero-subtitle">{site.heroSubtitle}</p>
+        <span class="eyebrow">{site.eyebrow}</span>
+        <h1>{site.title}</h1>
+        <p class="hero-subtitle">{site.subtitle}</p>
         <div class="actions">
           <a class="btn btn-primary" href={url('/research/')}>Our research <span class="arrow">→</span></a>
           <a class="btn btn-secondary" href={url('/news/')}>Latest news</a>
         </div>
       </div>
       <div class="hero-image" data-reveal>
-        <Image src={site.heroImage} alt={site.heroImageAlt} widths={[480, 800, 1200]} sizes="(max-width: 900px) 90vw, 560px" loading="eager" />
+        <Image src={site.image} alt={site.imageAlt} widths={[480, 800, 1200]} sizes="(max-width: 900px) 90vw, 560px" loading="eager" />
       </div>
     </div>
   </section>
@@ -60,7 +60,7 @@ const current = funders
   </Section>
 
   <!-- 4. Funding -->
-  <Section tone="tint" eyebrow="Support" title="Funding & recognition" intro="We are deeply grateful to the organisations and foundations that make our research in developmental biology, genetic disease and regeneration possible.">
+  <Section tone="tint" eyebrow="Support" title="Funding & recognition" intro={site.fundingIntro}>
     <div class="featured-grid">
       {
         featured.map((f) => (

@@ -6,4 +6,5 @@ details: "Review"
 links:
   - label: "Link to review"
     url: "http://dev.biologists.org/content/144/10/1743"
-topics: ["alagille-notch"]
+topics:
+  - src/content/research/alagille-notch.md

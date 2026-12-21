@@ -12,7 +12,7 @@ interface Props {
 const { item, layout = 'card', class: extraClass } = Astro.props;
 const { Content } = await render(item);
 const date = item.data.date.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-const people = await getEntries(item.data.people);
+const people = (await getEntries(item.data.people)).filter((p) => p.data.photo);
 
 // tag shown on the card, and the filter button group it belongs to (see the News page)
 const tags = {
@@ -41,7 +41,7 @@ const tag = tags[item.data.category];
       people.length > 0 && (
         <div class="news-media portraits">
           {people.map((p) => (
-            <Image src={p.data.photo} alt={p.data.name} widths={[300, 600]} sizes="(max-width: 640px) 100vw, 380px" />
+            <Image src={p.data.photo!} alt={p.data.name} widths={[300, 600]} sizes="(max-width: 640px) 100vw, 380px" />
           ))}
         </div>
       )

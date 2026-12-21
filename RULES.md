@@ -57,7 +57,7 @@ Do not copy the design, text or branding of a specific other website.
 | Site generator | Astro | Builds plain, fast HTML; content lives in simple files |
 | Styling | Plain CSS with variables (`src/styles/`) and scoped styles in components | Readable without learning a CSS framework |
 | Content | Astro content collections in `src/content/` (Markdown and YAML files with a schema) | The CMS edits exactly these files |
-| Editing for lab members | GitHub-based CMS (Pages CMS or Sveltia CMS, still open) | Forms instead of code; every edit is a commit |
+| Editing for lab members | Pages CMS (hosted), forms defined in `.pages.yml` | Forms instead of code; every edit is a commit |
 | Hosting | GitHub Pages, built by a GitHub Actions workflow | Free; repository in the lab's GitHub organization |
 | Node.js | conda environment from `environment.yml` | Same setup on every machine, as in other projects |
 
@@ -71,8 +71,9 @@ Do not copy the design, text or branding of a specific other website.
 - `src/pages/`        one file per page (URL = file path)
 - `src/layouts/`      page frames (header, footer, `<head>` metadata)
 - `src/components/`   reusable pieces (Header, Card, PersonCard, PublicationItem, ...)
-- `src/content/`      all editable content, one folder per collection (team, alumni, publications, news,
-                      research, funders, jobs); the schema is in `src/content.config.ts`
+- `src/content/`      all editable content, one folder per collection (site, team incl. alumni, publications,
+                      news, research, funders, collaborators, data-code), one file per item; the schema is in
+                      `src/content.config.ts`, the CMS forms in `.pages.yml` (keep both in step)
 - `src/styles/tokens.css`  **all colours, fonts, sizes and spacing in one place**; components use only
                       these variables, never raw colour values
 - `src/styles/global.css`  base styles (typography, links, layout helpers)

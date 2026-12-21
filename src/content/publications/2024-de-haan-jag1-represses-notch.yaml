@@ -6,4 +6,6 @@ pmid: "39373109"
 links:
   - label: "Link to article"
     url: "https://doi.org/10.1242/dev.202949"
-topics: ["inner-ear-regeneration", "alagille-notch"]
+topics:
+  - src/content/research/inner-ear-regeneration.md
+  - src/content/research/alagille-notch.md

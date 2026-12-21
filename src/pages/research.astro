@@ -7,7 +7,7 @@ import Section from '../components/Section.astro';
 import TopicMedia from '../components/TopicMedia.astro';
 import PublicationItem from '../components/PublicationItem.astro';
 
-const site = (await getEntry('site', 'site'))!.data;
+const site = (await getEntry('site', 'site'))!.data.research;
 const topics = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
 const collaborators = (await getCollection('collaborators')).sort((a, b) => a.data.order - b.data.order);
 // "03" for the third project, as in the project headings
@@ -34,8 +34,8 @@ const topicsWithContent = await Promise.all(
 );
 ---
 
-<BaseLayout title="Research" description={site.researchIntro}>
-  <PageHeader eyebrow="Research" title="Our research" intro={site.researchIntro}>
+<BaseLayout title="Research" description={site.intro}>
+  <PageHeader eyebrow="Research" title="Our research" intro={site.intro}>
     <nav class="subnav" aria-label="On this page">
       <a href="#projects">Projects</a>
       <a href="#publications">Publications</a>

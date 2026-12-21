@@ -18,7 +18,7 @@ const bubbleId = `bio-${person.id}`;
   <button class="person-button" popovertarget={bubbleId}>
     <div class="photo">
       <Image
-        src={person.data.photo}
+        src={person.data.photo!}
         alt={person.data.photoAlt ?? ''}
         widths={[300, 600]}
         sizes="(max-width: 600px) 50vw, 280px"
@@ -32,7 +32,7 @@ const bubbleId = `bio-${person.id}`;
   <div id={bubbleId} popover class="bubble" aria-label={`About ${person.data.name}`}>
     <button class="close" popovertarget={bubbleId} popovertargetaction="hide" aria-label="Close">×</button>
     <div class="bubble-head">
-      <Image src={person.data.photo} alt="" width={160} />
+      <Image src={person.data.photo!} alt="" width={160} />
       <div>
         <h3>{person.data.name}</h3>
         <p class="role">{person.data.role}</p>

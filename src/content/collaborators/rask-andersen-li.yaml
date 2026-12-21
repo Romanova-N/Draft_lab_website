@@ -1,0 +1,8 @@
+name: Helge Rask-Andersen & Hao Li
+institution: Uppsala University
+note: Research on the inner ear and hearing.
+url: https://www.uu.se/kontakt-och-organisation/personal?query=N96-3068
+logo: ../../assets/collaborators/uppsala-university.svg
+projects:
+- src/content/research/inner-ear-regeneration.md
+order: 2

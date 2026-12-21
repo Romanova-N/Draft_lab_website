@@ -6,4 +6,5 @@ pmid: "40298108"
 links:
   - label: "Link to article"
     url: "https://doi.org/10.1093/nar/gkaf364"
-topics: ["mirna-mrna-targeting"]
+topics:
+  - src/content/research/mirna-mrna-targeting.md

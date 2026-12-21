@@ -6,4 +6,5 @@ pmid: "39358604"
 links:
   - label: "Link to article"
     url: "https://doi.org/10.1038/s44321-024-00145-8"
-topics: ["alagille-notch"]
+topics:
+  - src/content/research/alagille-notch.md

@@ -4,7 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHeader from '../components/PageHeader.astro';
 import Section from '../components/Section.astro';
 
-const site = (await getEntry('site', 'site'))!.data;
+const site = (await getEntry('site', 'site'))!.data.dataCode;
 // the GitHub organization name, e.g. "Emma-R-Andersson-Lab", from its address
 const githubName = site.githubUrl.split('/').filter(Boolean).at(-1);
 
@@ -20,7 +20,7 @@ const papers = (
 ---
 
 <BaseLayout title="Data & code" description="Datasets and analysis code from the Andersson Lab's papers.">
-  <PageHeader eyebrow="Open science" title="Data & code" intro="Datasets and analysis code from our papers." />
+  <PageHeader eyebrow="Open science" title="Data & code" intro={site.intro} />
 
   <!-- Code: link to the lab's GitHub -->
   <Section compact>

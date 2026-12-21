@@ -5,4 +5,5 @@ journal: "Nucleic Acids Research"
 links:
   - label: "Link to article"
     url: "https://doi.org/10.1093/nar/gkad795"
-topics: ["mirna-mrna-targeting"]
+topics:
+  - src/content/research/mirna-mrna-targeting.md

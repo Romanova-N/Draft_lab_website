@@ -6,4 +6,6 @@ details: "Preprint"
 links:
   - label: "bioRxiv preprint"
     url: "https://doi.org/10.64898/2026.09.22.752134"
-topics: ["in-utero-genetics", "lineage-tracing"]
+topics:
+  - src/content/research/in-utero-genetics.md
+  - src/content/research/lineage-tracing.md

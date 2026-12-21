@@ -2,27 +2,27 @@
 import { getEntry } from 'astro:content';
 import { url, navigation } from '../lib/url';
 
-const site = (await getEntry('site', 'site'))!.data;
+const { lab, contact } = (await getEntry('site', 'site'))!.data;
 const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
   <div class="container footer-grid">
     <div>
-      <p class="footer-name">{site.name}</p>
-      <p class="footer-muted">{site.tagline}</p>
+      <p class="footer-name">{lab.name}</p>
+      <p class="footer-muted">{lab.tagline}</p>
     </div>
     <div>
       <p class="footer-label">Visit</p>
       <p class="footer-muted">
-        {site.department}<br />
-        {site.institution}<br />
-        {site.location}
+        {lab.department}<br />
+        {lab.institution}<br />
+        {lab.location}
       </p>
     </div>
     <div>
       <p class="footer-label">Contact</p>
-      <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+      <p><a href={`mailto:${contact.email}`}>{contact.email}</a></p>
     </div>
     <nav aria-label="Footer">
       <p class="footer-label">Pages</p>
@@ -38,7 +38,7 @@ const year = new Date().getFullYear();
     </nav>
   </div>
   <div class="container footer-bottom">
-    <span>© {year} {site.name}, {site.institution}</span>
+    <span>© {year} {lab.name}, {lab.institution}</span>
   </div>
 </footer>
 

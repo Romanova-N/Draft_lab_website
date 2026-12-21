@@ -6,4 +6,7 @@ pmid: "40179197"
 links:
   - label: "Link to article"
     url: "https://doi.org/10.1126/science.adq9248"
-topics: ["in-utero-genetics", "inner-ear-regeneration", "lineage-tracing"]
+topics:
+  - src/content/research/in-utero-genetics.md
+  - src/content/research/inner-ear-regeneration.md
+  - src/content/research/lineage-tracing.md

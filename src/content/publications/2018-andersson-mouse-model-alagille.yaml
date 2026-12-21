@@ -5,4 +5,5 @@ journal: "Gastroenterology"
 links:
   - label: "Link to article"
     url: "https://www.gastrojournal.org/article/S0016-5085(17)36336-9/fulltext"
-topics: ["alagille-notch"]
+topics:
+  - src/content/research/alagille-notch.md

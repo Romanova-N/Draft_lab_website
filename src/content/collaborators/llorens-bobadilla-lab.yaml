@@ -1,0 +1,8 @@
+name: Enric Llorens Bobadilla Lab
+institution: Karolinska Institutet
+note: Regeneration mechanisms in spiny mice.
+url: https://ki.se/en/research/research-areas-centres-and-networks/research-groups/central-nervous-system-regeneration-enric-llorens-research-group
+logo: ../../assets/collaborators/karolinska-institutet.svg
+projects:
+- src/content/research/inner-ear-regeneration.md
+order: 4

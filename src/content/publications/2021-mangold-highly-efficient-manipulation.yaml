@@ -5,4 +5,5 @@ journal: "Cell Reports Methods"
 links:
   - label: "Link to article"
     url: "https://doi.org/10.1016/j.crmeth.2021.100043"
-topics: ["in-utero-genetics"]
+topics:
+  - src/content/research/in-utero-genetics.md

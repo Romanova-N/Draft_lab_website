@@ -1,0 +1,43 @@
+# General texts and settings, grouped by page. Edited in the CMS under "Page texts".
+lab:
+  name: Andersson Lab
+  tagline: Developmental Biology & Regeneration
+  institution: Karolinska Institutet
+  department: Department of Cell and Molecular Biology
+  location: BioMedicum, Solna
+contact:
+  title: Get in touch
+  intro: For research collaborations, visits and general lab-related enquiries, please contact us by email.
+  email: emma.andersson@ki.se
+  address: Solnavägen 9, 171 65 Solna, Sweden
+  mapQuery: Biomedicum, Solnavägen 9, 171 65 Solna
+  joinText: Master's projects may be available in the lab, and applications for postdoc or PhD positions are welcome. Early contact is encouraged when planning applications for external personal postdoc or doctoral grants.
+home:
+  eyebrow: Andersson Lab · Karolinska Institutet
+  title: Understanding how life develops
+  subtitle: We uncover how organ systems acquire correct cellular identities and architecture, and why mutations cause congenital disease.
+  image: ../../assets/home/mouse-cell-trail.png
+  imageAlt: Drawing of a mouse whose paw prints turn into a trail of cells that branches into four clusters; a few red cells in two clusters are linked by thin lines
+  meetLabText: The Andersson Lab is keen on bringing together people with different scientific and cultural backgrounds. The strong value we place on teamwork and collaboration allows us not only to carry out complex and versatile projects, but also to constantly learn from each other.
+  groupPhoto: ../../assets/home/group-photo-2026-05.jpg
+  groupPhotoCaption: Andersson Lab, Karolinska Institutet · May 2026
+  fundingIntro: We are deeply grateful to the organisations and foundations that make our research in developmental biology, genetic disease and regeneration possible.
+research:
+  intro: The main goal of our lab is to elucidate the fundamental principles that govern organ system development, with a focus on the molecular and cellular mechanisms that establish precise cellular identities and tissue architectures. We use in utero genetic tools (NEPTUNE) and large-scale single-cell and spatial omics, mainly to study mouse embryonic development. Through in-depth and rigorous research, we have uncovered previously unknown cell fate pathways in the ectoderm and mesoderm. We are now applying this knowledge to practical questions such as hearing restoration, Alagille syndrome and predisposition to various diseases.
+news:
+  title: What's new
+  intro: New papers, grants and awards, new members and life in the lab.
+  highlights:
+    year: 2026
+    items:
+    - src/content/news/2026-10-kaw-grant.md
+    - src/content/news/2026-09-he-preprint.md
+    newMembersCard: true
+team:
+  title: The people behind the science
+  intro: The Andersson Lab is keen on bringing together people with different scientific and cultural backgrounds. The strong value we place on teamwork and collaboration allows us not only to carry out complex and versatile projects, but also to constantly learn from each other.
+  mapPrompt: Where do our lab members come from? Point at a cluster.
+  alumniIntro: Former staff members, postdoctoral researchers and PhD students.
+dataCode:
+  intro: Datasets and analysis code from our papers.
+  githubUrl: https://github.com/Emma-R-Andersson-Lab

@@ -6,7 +6,7 @@ import Section from '../components/Section.astro';
 import NewsCard from '../components/NewsCard.astro';
 import { url } from '../lib/url';
 
-const site = (await getEntry('site', 'site'))!.data;
+const site = (await getEntry('site', 'site'))!.data.news;
 // newest first; items from the same month by file name. Drafts are left out.
 const news = (await getCollection('news', (n) => !n.data.draft)).sort(
   (a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id),
@@ -17,8 +17,10 @@ const newest = news[0];
 const years = [...new Set(news.map((n) => n.data.date.getFullYear()))];
 
 // "Highlights of the year": news chosen in site.yaml, plus a card listing who joined that year
-const highlightYear = site.newsHighlights?.year;
-const highlightItems = site.newsHighlights?.items ?? [];
+const highlightYear = site.highlights.year;
+// the chosen news; the new-members card (if switched on) comes after the first one
+const chosen = site.highlights.items;
+const highlightItems = site.highlights.newMembersCard ? [...chosen.slice(0, 1), 'new-members', ...chosen.slice(1)] : chosen;
 const joined = news
   .filter((n) => n.data.category === 'people' && n.data.date.getFullYear() === highlightYear)
   .reverse(); // in the order they joined
@@ -34,7 +36,7 @@ const filters = [
 ---
 
 <BaseLayout title="News" description="New papers, grants and awards, new members and life in the Andersson Lab.">
-  <PageHeader eyebrow="News" title="What's new" intro="New papers, grants and awards, new members and life in the lab." />
+  <PageHeader eyebrow="News" title={site.title} intro={site.intro} />
 
   <!-- TEMPORARY option "Highlights of the year" (switch in the preview); hidden in the other option -->
   {
@@ -50,7 +52,7 @@ const filters = [
                   <ul>
                     {newMembers.map((p) => (
                       <li>
-                        <strong>{p.data.name}</strong> · {p.data.role}
+                        <strong>{p.data.name}</strong> · {p.data.role ?? p.data.period}
                       </li>
                     ))}
                   </ul>

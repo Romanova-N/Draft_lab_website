@@ -5,4 +5,5 @@ journal: "eLife"
 links:
   - label: "Link to article"
     url: "https://elifesciences.org/articles/60916"
-topics: ["alagille-notch"]
+topics:
+  - src/content/research/alagille-notch.md

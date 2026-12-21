@@ -6,4 +6,5 @@ details: "Review"
 links:
   - label: "Link to review"
     url: "https://doi.org/10.1016/j.ceb.2023.102302"
-topics: ["alagille-notch"]
+topics:
+  - src/content/research/alagille-notch.md

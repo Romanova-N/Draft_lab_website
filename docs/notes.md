@@ -2,6 +2,20 @@
 
 Dated log of decisions and changes, newest first. Short entries; details belong in the code or `HANDOFF.md`.
 
+## 2026-12-21 (Default look: KI teal, grey, news stream)
+
+- For now (my choice), every page uses the KI teal palette with the grey section colour (`data-palette`,
+  `data-tint` on `<html>` in `BaseLayout.astro`), and the News page the Stream layout. The preview switch still
+  compares the options; its stored picks were reset so the new defaults show.
+
+## 2026-12-21 (README and redesign guide)
+
+- `README.md` rewritten for lab members: how the site and the CMS work, where content is stored, access for
+  editors (invitation) and maintainers (GitHub Write/Admin), what to do when a build fails, further development.
+- `docs/redesign_guide.md` started: where things are, and adding or removing a research project by hand
+  (project file, colour and methods in `topic-viz.ts`, UMAP position, methods diagram order).
+- Partner cards ignore tags of projects that no longer exist (they showed "Project 00").
+
 ## 2026-12-21 (CMS: forms for all sections)
 
 - Lists split into one file per item: `src/content/funders/`, `collaborators/`, `data-code/`; `alumni.yaml` became

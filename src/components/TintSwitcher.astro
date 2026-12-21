@@ -90,13 +90,13 @@ const newsLayouts = [
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-choice]');
   const apply = (choice: string, value: string) => {
     root.dataset[choice] = value;
-    localStorage.setItem(`preview-${choice}`, value);
+    localStorage.setItem(`preview2-${choice}`, value); // preview2: earlier picks are forgotten after the defaults changed
     buttons.forEach((b) => {
       if (b.dataset.choice === choice) b.setAttribute('aria-pressed', String(b.dataset.value === value));
     });
   };
   buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.choice!, b.dataset.value!)));
-  apply('palette', localStorage.getItem('preview-palette') ?? 'lab');
-  apply('tint', localStorage.getItem('preview-tint') ?? 'blue');
-  apply('news', localStorage.getItem('preview-news') ?? 'stream');
+  apply('palette', localStorage.getItem('preview2-palette') ?? 'ki-teal');
+  apply('tint', localStorage.getItem('preview2-tint') ?? 'grey');
+  apply('news', localStorage.getItem('preview2-news') ?? 'stream');
 </script>

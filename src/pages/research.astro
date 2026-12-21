@@ -134,7 +134,7 @@ const topicsWithContent = await Promise.all(
           <article class="partner" id={`partner-${c.id}`} data-reveal>
             {c.data.logo && <Image class="partner-logo" src={c.data.logo} alt="" height={88} />}
             <ul class="partner-projects">
-              {c.data.projects.map((id) => (
+              {c.data.projects.filter((id) => topics.some((t) => t.id === id)).map((id) => (
                 <li>
                   <a href={`#${id}`}>Project {projectNumber(id)}</a>
                 </li>

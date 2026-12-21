@@ -7,7 +7,7 @@ Detailed standards are in `RULES.md`, which is the source of truth.
 This is the public website of the lab. It is built with Astro, its code lives in the lab's GitHub organization,
 and GitHub Pages publishes it. Lab members change the **content** (people, news, publications, ...) through a
 GitHub-based CMS, with no coding. **Design and structure** are changed in code, usually by asking an AI agent:
-the steps for that are in `docs/redesign_guide.md` (to be written once the first version is live).
+the steps for that are in `docs/redesign_guide.md`.
 
 ## At the start of every session
 

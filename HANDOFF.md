@@ -19,7 +19,8 @@ collaborations), Data & code, Funding, Page texts. Not yet tried in the CMS app 
 
 1. Me: `git pull` (the CMS saves on GitHub), then commit and push the all-sections version; try every section in
    the CMS, also as an invited editor (second email address).
-2. Adjust the forms from what the test shows, then write `README.md` for editors and maintainers.
+2. Adjust the forms from what the test shows. Choose the News layout (Stream or Highlights); with Highlights, add
+   a field for the place of the new-members card.
 
 ## Build steps
 
@@ -32,7 +33,7 @@ collaborations), Data & code, Funding, Page texts. Not yet tried in the CMS app 
 | 5 | CMS for lab members | all sections prepared | Pages CMS (hosted); to be tested in the app |
 | 6 | GitHub repository, Pages deployment | workflow ready | test in my personal account first |
 | 7 | Domain | planned | |
-| 8 | `docs/redesign_guide.md`, `README.md` for maintainers | planned | |
+| 8 | `docs/redesign_guide.md`, `README.md` for maintainers | done (2026-12-21) | guide so far: where things are, add/remove a research project |
 
 ## Decisions and evidence
 
@@ -115,7 +116,7 @@ collaborations), Data & code, Funding, Page texts. Not yet tried in the CMS app 
 
 ## Open questions
 
-- **Palette and background colour.** Three palettes to compare in the preview (switch at the bottom left):
+- **Palette and background colour.** Default for now (2026-12-21): KI teal + grey. Three palettes to compare in the preview (switch at the bottom left):
   Lab blue (current site), KI plum (Karolinska's main brand colours) and KI teal (Karolinska's dark blue and
   orange family). Plus the light section colour: light blue, grey, light orange or white. All combinations pass
   WCAG AA contrast. Agent's recommendation: KI teal with KI light blue (fits the blue lab logo and the inner-ear

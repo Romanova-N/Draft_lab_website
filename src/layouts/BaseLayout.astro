@@ -17,7 +17,7 @@ const noindex = Astro.site?.hostname.endsWith('github.io');
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-palette="ki-teal" data-tint="grey">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -34,11 +34,11 @@ const noindex = Astro.site?.hostname.endsWith('github.io');
       // marks that JavaScript runs (enables fade-in on scroll); applies the preview colour choice before drawing
       document.documentElement.classList.add('js');
       try {
-        const t = localStorage.getItem('preview-tint');
+        const t = localStorage.getItem('preview2-tint');
         if (t) document.documentElement.dataset.tint = t;
-        const p = localStorage.getItem('preview-palette');
+        const p = localStorage.getItem('preview2-palette');
         if (p) document.documentElement.dataset.palette = p;
-        const n = localStorage.getItem('preview-news');
+        const n = localStorage.getItem('preview2-news');
         if (n) document.documentElement.dataset.news = n;
       } catch (e) {}
     </script>

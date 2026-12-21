@@ -379,8 +379,8 @@ content:
         path: src/content/research
         filename: '{primary}.md'
         create: { label: Add a project }
-        # renaming would detach a project from its place in the home page visuals; deleting: ask a maintainer
-        operations: { rename: false, delete: false }
+        # renaming would detach a project from its place in the home page visuals (deleting is safe: see the guide)
+        operations: { rename: false }
         view:
           fields: [title]
           primary: title
@@ -389,10 +389,10 @@ content:
         fields:
           - { name: title, type: string, required: true }
           - name: order
-            label: Number
+            label: Position
             type: number
             required: true
-            description: 'The project''s number and position on the Research page ("Project 06"). A new project appears there at once; on the home page visuals only after a maintainer has placed it (docs/redesign_guide.md).'
+            description: 'Order on the Research page: smaller numbers first. The projects are numbered by this order ("Project 01", "02", ...), so deleting one renumbers the ones after it. A new project appears there at once; on the home page visuals only after a maintainer has placed it (docs/redesign_guide.md).'
           - name: summary
             type: text
             required: true

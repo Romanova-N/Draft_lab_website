@@ -101,9 +101,10 @@ colour is different enough, and hovering the cluster shows the right methods.
 
 ### Remove a project
 
-Delete its file in `src/content/research/` and its lines from steps 2–4. Papers and collaborations that were
-tagged with it keep the tag in their files; the site ignores it, so nothing breaks. To tidy up, untick it there
-in the CMS.
+Delete it in the CMS (or delete its file in `src/content/research/`); that is all that is needed. The projects
+after it are renumbered. Left behind, all harmless: its lines from steps 2–4 (unused; remove them to tidy up),
+its picture in `src/assets/research/` (no longer shown), and its tag on papers and collaborations (ignored; untick
+it there in the CMS to tidy up).
 
 ### Note
 

@@ -2,6 +2,12 @@
 
 Dated log of decisions and changes, newest first. Short entries; details belong in the code or `HANDOFF.md`.
 
+## 2026-12-22 (Research projects can be deleted in the CMS)
+
+- Deleting projects switched on in the CMS, for everyone (my choice; the free plan has no roles, and no paid plan
+  is planned). Tested: deleting a project linked to partners, papers and the visuals builds fine; the projects
+  after it are renumbered. Form field "Number" renamed "Position" and explained.
+
 ## 2026-12-21 (Research projects can be added in the CMS; shorter README)
 
 - Projects: "Add a project" in the CMS (with a Number field); rename and delete stay off. A new project appears on

@@ -30,7 +30,11 @@ const labelPlace: Record<string, Place> = {
 };
 const { random, gaussian } = makeRandom(7);
 
-const topics = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
+// only projects with a place in `layout`: a project added in the CMS shows up here once it has been placed
+// (docs/redesign_guide.md, "Add a research project")
+const topics = (await getCollection('research'))
+  .filter((t) => layout[t.id])
+  .sort((a, b) => a.data.order - b.data.order);
 const clusters = [
   ...topics.map((t) => ({
     id: t.id,
@@ -38,7 +42,7 @@ const clusters = [
     href: url(`/research/#${t.id}`) as string | undefined,
     color: topicColors[t.id] ?? '#870052',
     methods: (topicMethods[t.id] ?? []).map(methodLabel),
-    ...(layout[t.id] ?? { x: 880, y: 540, size: 0.8 }),
+    ...layout[t.id],
   })),
   { id: 'unknown', title: unknownLabel, href: undefined, color: unannotatedColor, methods: [] as string[], ...unknownSpot },
 ];

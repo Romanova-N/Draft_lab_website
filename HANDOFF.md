@@ -127,7 +127,8 @@ collaborations), Data & code, Funding, Page texts. Not yet tried in the CMS app 
   partners' projects, highlights, new members, data per paper) are dropdowns that save file paths. Alumni are Team
   files with status "alumni", sorted by the last year in "Time in the lab": Elisabeth Verboven and Paulina
   Zydowicz-Machtel have no years, so they are listed last; add their years. Research projects can be edited, not
-  added or removed (each has a place in the home visuals). Animations, `order` and `imageBackground` of projects are
+  added in the CMS but not renamed or removed;
+  a new one is shown on the home visuals only after it is placed by hand (`docs/redesign_guide.md`). Animations, `order` and `imageBackground` of projects are
   not in the form. 21 funders with "Not shown" are kept from the old site. Commit identity stays "app": with "user",
   editors' email addresses would appear in the public history.
 - **Unused files that would become public** with the repository: portraits of Moinul and Parag (former members),

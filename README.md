@@ -1,133 +1,77 @@
 # Andersson Lab website
 
-The public website of the Andersson Lab (Karolinska Institutet). Lab members update its content in a web editor,
-without coding. This file explains how it works, how to get access, and where to go for bigger changes.
-
-The live address is shown on GitHub in the repository under **Settings → Pages**.
-For agents and developers: current state in [`HANDOFF.md`](HANDOFF.md), rules in [`AGENTS.md`](AGENTS.md) and
-[`RULES.md`](RULES.md).
+The public website of the Andersson Lab (Karolinska Institutet). Lab members update it in a web editor, without
+coding. The live address is shown on GitHub under **Settings → Pages**.
 
 ## How it works
 
 ```text
- CMS (app.pagescms.org)  ──Save──▶  GitHub repository  ──1–2 min──▶  website (GitHub Pages)
- forms for lab members              all content as files              rebuilt after every change
+ Editor (app.pagescms.org)  ──Save──▶  GitHub repository  ──1–2 min──▶  website
 ```
 
-- **The repository** on GitHub holds everything: the content (texts, people, news, papers, pictures) and the code
-  that turns it into the website.
-- **The CMS** ([Pages CMS](https://pagescms.org), a free web app) shows that content as forms. It stores nothing
-  itself: every **Save** writes the change directly into the repository on GitHub, as a recorded step (a
-  "commit") with date and author. The forms are defined in `.pages.yml`; the layout and design are not editable there.
-- **Publishing is automatic.** After every change, GitHub rebuilds the site and publishes it, in 1–2 minutes
-  (the instructions for that are in `.github/workflows/deploy.yml`).
-- **A safety check.** Every build checks that the content is complete (e.g. a current member needs a photo).
-  If something is missing, nothing is published and the last good version stays online.
-- **Nothing is lost.** GitHub keeps every earlier version of every file.
+- All content (texts, people, news, papers, pictures) is stored as files in this GitHub repository.
+- The editor, [Pages CMS](https://pagescms.org), shows these files as forms. Every **Save** changes the files on
+  GitHub directly, and GitHub then rebuilds and publishes the site by itself.
+- Before publishing, the content is checked. If something is missing, the old version stays online.
+- Every earlier version is kept, so nothing is lost.
 
-Good to know: the repository is **public**, so anyone can read its files, including news saved as drafts. Never
-put confidential or unpublished information there. Photos and countries of people only with their consent.
+## For editors
 
-## Where things are stored
+You only use the editor; you need no GitHub account and no other access.
 
-| Content | Folder | One file per |
-| --- | --- | --- |
-| News | `src/content/news/` | news item |
-| Team and alumni | `src/content/team/` | person (`status: current` or `alumni`) |
-| Research projects | `src/content/research/` | project |
-| Publications | `src/content/publications/` | paper |
-| Collaborations | `src/content/collaborators/` | partner |
-| Data & code | `src/content/data-code/` | paper with data or code |
-| Funding | `src/content/funders/` | grant or prize |
-| Page texts, contact details | `src/content/site/site.yaml` | (one file, grouped by page) |
-| Pictures | `src/assets/` (`news/`, `team/`, `research/`, `home/`, `funders/`, `collaborators/`) | picture |
-| Animations | `public/media/` | animation |
+1. Ask a maintainer to invite you by email.
+2. Open the link in the invitation and sign in with that same email address.
+3. Change what you need and click **Save**. The website shows it 1–2 minutes later.
 
-Texts are Markdown (`.md`) or YAML (`.yaml`) files: plain text that can also be read on GitHub. Pictures are
-resized automatically for the web.
+Please remember:
 
-## Edit the website (editors)
+- Everything is **public**, including news saved as a draft. No confidential or unpublished results.
+- Photos of people and where they come from: only with their consent.
+- A change does not appear after 5 minutes? Tell a maintainer.
 
-Editors change content only; they need no GitHub account.
+## For maintainers
 
-1. Ask a maintainer to invite you (they need your email address).
-2. Open the link in the invitation email and sign in with **that same email address**.
-3. Choose the project; the sections are in the menu on the left. Change a form and click **Save**.
-4. Check the website 1–2 minutes later (reload the page).
+Maintainers can also invite editors, fix problems and change the code. Keep their number small (2–3).
 
-Tips:
+**Become one:** create a GitHub account, then ask an admin of the repository to add you (repository →
+**Settings → Collaborators and teams → Add people** → role **Write**, or **Admin** to also change settings and
+the domain). Then sign in at [app.pagescms.org](https://app.pagescms.org) with **Sign in with GitHub**.
 
-- **Draft** (News): saved but not shown on the website until you switch it off.
-- **Someone leaves the lab**: open the person under *Team and alumni*, set *Status* to *Former member*, fill in
-  *Time in the lab* and, if known, *Now*.
-- **A change does not appear** after a few minutes: tell a maintainer; the build probably found something
-  missing (see "When something goes wrong").
-- Unsaved changes stay in your browser, so closing the tab does not lose them.
+**Invite or remove an editor:** in Pages CMS, open the project → **Collaborators**. Remove people there when they
+leave the lab; their access does not depend on GitHub.
 
-## Maintainers (full access)
+**A change did not appear:** on GitHub, open the **Actions** tab. A red ✗ marks a failed build; click it → *build*
+→ the failed step. The message names the file and the problem (e.g. "Yue Meng: current members need a photo").
+Fix it in the editor and save; the site rebuilds by itself.
 
-Maintainers can do everything editors can, plus: invite and remove editors, change the forms, fix failed builds
-and change the code. Keep their number small (2–3 people).
+**Undo a change:** on GitHub, open the file → **History** → the version before the change, and copy its text back.
 
-### Become a maintainer
+**Where things are stored:**
 
-1. Have a GitHub account ([github.com/signup](https://github.com/signup)).
-2. An administrator of the repository adds you: on GitHub, repository → **Settings → Collaborators and teams →
-   Add people** → your GitHub username → role **Write** (or **Admin** for full control, including settings,
-   publishing and the domain). In a personal repository the menu is called **Collaborators**.
-3. Sign in at [app.pagescms.org](https://app.pagescms.org) with **Sign in with GitHub**; the project is listed.
+| Content | Folder (one file per item) |
+| --- | --- |
+| News | `src/content/news/` |
+| Team and alumni | `src/content/team/` |
+| Research projects | `src/content/research/` |
+| Publications | `src/content/publications/` |
+| Collaborations | `src/content/collaborators/` |
+| Data & code | `src/content/data-code/` |
+| Funding | `src/content/funders/` |
+| Page texts, contact details | `src/content/site/site.yaml` (one file) |
+| Pictures | `src/assets/` (one folder per section) |
 
-### Invite or remove an editor
-
-In Pages CMS: open the project → **Collaborators** → **Invite collaborator** → email address. To remove
-someone, use the same page. Editors' access is independent of GitHub, so it must be removed here when they leave.
-
-### Set-up done once (already done; needed again only when moving the site)
-
-- GitHub: **Settings → Pages → Source: GitHub Actions**.
-- Pages CMS: sign in with GitHub and install its GitHub app for this repository only
-  ("Only select repositories"). For a repository in an organization, an owner of the organization approves it.
-
-### When something goes wrong
-
-- **The site did not update**: on GitHub, open the **Actions** tab. A red ✗ marks a failed build: click it →
-  *build* → the failed step. The message names the file and the problem, e.g.
-  `team → yue-meng data does not match collection schema … Yue Meng: current members need a photo`. Fix it in the CMS and save; the site rebuilds by itself.
-- **Undo a change**: on GitHub, open the file → **History** → pick the version before the change → copy its text
-  back (in the CMS or with the pencil icon on GitHub). Whoever uses git can also revert the commit.
-- **A picture is missing or too large**: the CMS accepts pictures up to 5 MB; smaller is better (under 1 MB for
-  photos).
+The editor's forms are defined in `.pages.yml`, the checks in `src/content.config.ts`, publishing in
+`.github/workflows/deploy.yml`.
 
 ## Further development
 
-| Goal | How |
-| --- | --- |
-| Change design or layout, add a page or section | With an AI coding agent (e.g. Claude Code, Codex) opened in this folder: it reads `AGENTS.md` and `RULES.md`. By hand: [`docs/redesign_guide.md`](docs/redesign_guide.md). |
-| Add or remove a research project (with its place in the home page visuals) | [`docs/redesign_guide.md`](docs/redesign_guide.md), "Add a research project". |
-| Add a new kind of content (e.g. open positions) | Three parts that must match: the fields in `src/content.config.ts`, a form in `.pages.yml`, and a page or component that shows it. |
-| Use the lab's own domain (e.g. anderssonlab.com) | Repository **Settings → Pages → Custom domain**, plus the DNS records GitHub shows there, set by whoever manages the domain. No code change needed. |
-| Move the repository to the lab's GitHub organization | Repository **Settings → Transfer ownership**. Then install the Pages CMS app for the organization and check that editors still have access (invite again if not). |
-| Finer editor permissions (e.g. News only) | Pages CMS Pro (paid, per project) has roles; or self-host Pages CMS (open source). |
-| Another CMS | The content is plain files, so another Git-based CMS (e.g. Sveltia CMS, Decap CMS) can be connected later. |
+Changes to design and structure are made in the code, most easily by asking an AI coding agent (e.g. Claude Code)
+opened in this folder; it follows [`AGENTS.md`](AGENTS.md) and [`RULES.md`](RULES.md).
+Step-by-step instructions, also for doing it by hand, are in [`docs/redesign_guide.md`](docs/redesign_guide.md):
 
-## Preview the site on your computer
+- **New research project:** added in the editor, it appears on the Research page at once. Its cluster in the home
+  page visuals is added by hand (guide: "Add a research project").
+- Preview the site on your computer; new kinds of content; the lab's own domain; moving the repository to the
+  lab's GitHub organization; finer editor permissions.
 
-For maintainers who change code. Once per computer, with [conda/mamba](https://github.com/conda-forge/miniforge):
-
-```bash
-git clone <repository address>
-cd <folder>
-mamba env create -f environment.yml
-```
-
-Every time:
-
-```bash
-mamba activate labsite
-git pull           # get the latest changes, including those made in the CMS
-npm install        # only the first time, and after dependencies change
-npm run dev        # preview at http://localhost:4321, reloads on every change
-```
-
-Stop the preview with Ctrl+C. `npm run build` makes the finished site in `dist/`; it must finish without errors.
-To publish code changes: commit them and `git push` to the `main` branch.
+Current state of the project: [`HANDOFF.md`](HANDOFF.md).

@@ -2,6 +2,15 @@
 
 Dated log of decisions and changes, newest first. Short entries; details belong in the code or `HANDOFF.md`.
 
+## 2026-12-21 (Research projects can be added in the CMS; shorter README)
+
+- Projects: "Add a project" in the CMS (with a Number field); rename and delete stay off. A new project appears on
+  the Research page at once; the UMAP and the methods diagram leave it out until it is placed by hand (before, the
+  UMAP put it in a corner, partly cut off).
+- README shortened (my review): short editor part, maintainer essentials, further development as pointers.
+  Computer set-up and bigger changes moved to `docs/redesign_guide.md`.
+- Theme colour (browser toolbar) and the Team map's cluster shading now follow the palette instead of lab blue.
+
 ## 2026-12-21 (Default look: KI teal, grey, news stream)
 
 - For now (my choice), every page uses the KI teal palette with the grey section colour (`data-palette`,

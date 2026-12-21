@@ -85,7 +85,8 @@ const site = defineCollection({
 });
 
 // One Markdown file per research project; the text below the front matter is the longer description.
-// Projects can be edited in the CMS but not added or removed: each has a colour and a place in the home page visuals.
+// Projects added in the CMS appear on the Research page at once; in the home page visuals only after they have been
+// given a colour and a place there by hand (docs/redesign_guide.md).
 const research = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/research' }),
   schema: ({ image }) =>

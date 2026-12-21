@@ -377,7 +377,10 @@ content:
         icon: Microscope
         type: collection
         path: src/content/research
-        operations: { create: false, rename: false, delete: false }
+        filename: '{primary}.md'
+        create: { label: Add a project }
+        # renaming would detach a project from its place in the home page visuals; deleting: ask a maintainer
+        operations: { rename: false, delete: false }
         view:
           fields: [title]
           primary: title
@@ -385,6 +388,11 @@ content:
           default: { sort: order, order: asc }
         fields:
           - { name: title, type: string, required: true }
+          - name: order
+            label: Number
+            type: number
+            required: true
+            description: 'The project''s number and position on the Research page ("Project 06"). A new project appears there at once; on the home page visuals only after a maintainer has placed it (docs/redesign_guide.md).'
           - name: summary
             type: text
             required: true

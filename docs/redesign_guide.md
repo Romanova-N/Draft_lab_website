@@ -8,8 +8,8 @@ papers) is edited in the CMS instead; see [`README.md`](../README.md).
 - You need write access to the repository (see README, "Become a maintainer").
 - Small changes can be made on GitHub in the browser: open a file, click the pencil icon (Edit), change it and
   click "Commit changes". The site is rebuilt and published 1–2 minutes later.
-- For bigger changes, work on your computer (README, "Preview the site on your computer") and check the preview
-  at phone width and desktop width before publishing.
+- For bigger changes, work on your computer (see "Work on your computer" at the end) and check the preview at
+  phone width and desktop width before publishing.
 - If the build fails, nothing is published and the last good version stays online. The error is shown in the
   **Actions** tab of the repository (red ✗ → "build" → the step that failed).
 - AI agents: follow [`AGENTS.md`](../AGENTS.md) and [`RULES.md`](../RULES.md) as well.
@@ -29,15 +29,16 @@ papers) is edited in the CMS instead; see [`README.md`](../README.md).
 
 ## Add a research project
 
-Projects cannot be added in the CMS, because each one also has a colour and a place in the visuals of the home
-page ("What we study"), which are set by hand. Adding one takes five steps. Below, the new project's id is
-`new-project`: replace it everywhere with a short name of your own, lowercase, words joined by `-`
-(e.g. `heart-development`). The id must be exactly the same in every step.
+A new project is added in the CMS (Research → Projects → **Add a project**) and appears on the Research page at
+once. The visuals of the home page ("What we study") leave it out until it has a colour and a place there, which
+are set by hand in steps 2–5 below. Below, the project's id is `new-project`: it is the name of its file in
+`src/content/research/` (made from the title, e.g. `heart-development.md` → `heart-development`). Use exactly that
+id in every step.
 
 ### 1. The project file
 
-Create `src/content/research/new-project.md` (on GitHub: open the folder `src/content/research`, then
-"Add file" → "Create new file"). Copy an existing project file as a model:
+Usually made in the CMS. Without the CMS: create `src/content/research/new-project.md` (on GitHub: open the folder
+`src/content/research`, then "Add file" → "Create new file"), with an existing project file as a model:
 
 ```markdown
 ---
@@ -79,7 +80,7 @@ In `layout`, add the position and size of the cluster:
 - The label goes above the cluster in the top half of the drawing and below it in the bottom half. To place it
   differently, add the project to `labelPlace` with `'above'`, `'below'`, `'right'` or `'top-left'`.
 
-If you skip this step, the cluster lands in the bottom-right corner, partly cut off.
+Until this step is done, the project is not shown on the UMAP.
 
 ### 4. Its place in the methods diagram: `src/components/viz/MethodsFlow.astro`
 
@@ -108,3 +109,37 @@ in the CMS.
 
 `src/components/UmapTopics.astro`, `viz/UmapDense.astro`, `viz/LineageTree.astro` and `viz/EmbryoMap.astro` also
 list the projects, but they are old drafts that the site no longer uses; they can be ignored (or deleted).
+
+## Work on your computer
+
+Once per computer, with [conda/mamba](https://github.com/conda-forge/miniforge) and git:
+
+```bash
+git clone <repository address>
+cd <folder>
+mamba env create -f environment.yml
+```
+
+Every time:
+
+```bash
+mamba activate labsite
+git pull           # get the latest changes, including those made in the CMS
+npm install        # only the first time, and after dependencies change
+npm run dev        # preview at http://localhost:4321, reloads on every change
+```
+
+Stop the preview with Ctrl+C. `npm run build` makes the finished site in `dist/` and must finish without errors.
+Publish: commit the changes and `git push` to the `main` branch.
+
+## Bigger changes
+
+- **A new kind of content** (e.g. open positions) needs three parts that match: the fields in
+  `src/content.config.ts`, a form in `.pages.yml`, and a page or component that shows it.
+- **The lab's own domain** (e.g. anderssonlab.com): repository Settings → Pages → Custom domain, plus the DNS
+  records GitHub shows there, set by whoever manages the domain. No code change needed.
+- **Moving the repository** to the lab's GitHub organization: Settings → Transfer ownership; then install the
+  Pages CMS app for the organization and check that editors still have access (invite again if not).
+- **Finer editor permissions** (e.g. News only): Pages CMS Pro (paid, per project) has roles; or self-host Pages CMS.
+- **Another CMS**: the content is plain files, so another Git-based CMS (e.g. Sveltia CMS, Decap CMS) can be
+  connected later.

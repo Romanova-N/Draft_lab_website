@@ -1,0 +1,338 @@
+---
+// One team member: photo, name and role. Clicking (or tapping) opens a bubble with the bio.
+// On desktop the bio opens as a panel next to the photo, towards the side with more room.
+// On tablets and phones it opens as a bubble instead: the browser's built-in "popover", which also works with the
+// keyboard and closes with Esc.
+import { Image } from 'astro:assets';
+import { render, type CollectionEntry } from 'astro:content';
+
+interface Props {
+  person: CollectionEntry<'team'>;
+}
+const { person } = Astro.props;
+const { Content } = await render(person);
+const bubbleId = `bio-${person.id}`;
+---
+
+<article class="person" data-reveal>
+  <button class="person-button" popovertarget={bubbleId}>
+    <div class="photo">
+      <Image
+        src={person.data.photo}
+        alt={person.data.photoAlt ?? ''}
+        widths={[300, 600]}
+        sizes="(max-width: 600px) 50vw, 280px"
+      />
+      <span class="hint" aria-hidden="true">Read bio</span>
+    </div>
+    <span class="name">{person.data.name}</span>
+    <span class="role">{person.data.role}</span>
+  </button>
+
+  <div id={bubbleId} popover class="bubble" aria-label={`About ${person.data.name}`}>
+    <button class="close" popovertarget={bubbleId} popovertargetaction="hide" aria-label="Close">×</button>
+    <div class="bubble-head">
+      <Image src={person.data.photo} alt="" width={160} />
+      <div>
+        <h3>{person.data.name}</h3>
+        <p class="role">{person.data.role}</p>
+      </div>
+    </div>
+    <div class="bio"><Content /></div>
+  </div>
+
+  <!-- desktop: the side panel -->
+  <div class="side-bio" aria-label={`About ${person.data.name}`}>
+    <div class="side-inner">
+      <h3>{person.data.name}</h3>
+      <p class="role">{person.data.role}</p>
+      <div class="bio"><Content /></div>
+    </div>
+  </div>
+</article>
+
+<style>
+  .person-button {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .photo {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--tint);
+    margin-bottom: 0.9rem;
+  }
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  .hint {
+    position: absolute;
+    left: 0.75rem;
+    bottom: 0.75rem;
+    padding: 0.35rem 0.8rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.92);
+    color: var(--navy);
+    font-size: 0.8rem;
+    font-weight: 600;
+    opacity: 0;
+    transform: translateY(6px);
+    transition:
+      opacity 0.25s,
+      transform 0.25s;
+  }
+  .person-button:hover .photo img,
+  .person-button:focus-visible .photo img {
+    transform: scale(1.04);
+  }
+  .person-button:hover .hint,
+  .person-button:focus-visible .hint {
+    opacity: 1;
+    transform: none;
+  }
+  /* on touch screens there is no hover, so the hint is always shown */
+  @media (hover: none) {
+    .hint {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .name {
+    display: block;
+    font-weight: 650;
+    color: var(--navy);
+    line-height: 1.3;
+  }
+  .role {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin: 0.15rem 0 0;
+  }
+
+  /* The bubble */
+  .bubble {
+    width: min(40rem, calc(100vw - 2rem));
+    max-height: min(80vh, 46rem);
+    overflow-y: auto;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border: 0;
+    border-radius: 20px;
+    background: var(--white);
+    color: var(--text);
+    box-shadow: 0 24px 64px rgb(var(--shadow-color) / 0.25);
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease,
+      overlay 0.25s allow-discrete,
+      display 0.25s allow-discrete;
+  }
+  .bubble:popover-open {
+    opacity: 1;
+    transform: none;
+  }
+  @starting-style {
+    .bubble:popover-open {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+  }
+  .bubble::backdrop {
+    background: rgb(var(--shadow-color) / 0.45);
+    backdrop-filter: blur(2px);
+  }
+  .bubble-head {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .bubble-head img {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .bubble-head h3 {
+    margin: 0;
+  }
+  .bio {
+    font-size: 0.98rem;
+  }
+  .bio :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .close {
+    position: sticky;
+    top: 0;
+    float: right;
+    width: 40px;
+    height: 40px;
+    margin: -0.5rem -0.5rem 0 0.5rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--navy);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .close:hover {
+    background: var(--line);
+  }
+
+  /* Side panel, desktop only (4 columns). It has the photo's height and twice its width (plus the gap),
+     and sits right against the photo, so photo and panel read as one expanded card.
+     Opening: the panel unrolls from the photo's edge, text included. */
+  .person {
+    position: relative;
+    container-type: inline-size;
+  }
+  .side-bio {
+    display: none;
+  }
+  @media (min-width: 1001px) {
+    .side-bio {
+      display: block;
+      position: absolute;
+      top: 0;
+      z-index: 20;
+      width: calc(200cqw + var(--gap));
+      height: calc(125cqw); /* same height as the 4:5 photo */
+      overflow-y: auto;
+      background: var(--white);
+      box-shadow: 0 18px 48px rgb(var(--shadow-color) / 0.22);
+      visibility: hidden;
+      transition:
+        clip-path 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+        visibility 0s linear 0.8s;
+    }
+    .person[data-side='right'] .side-bio {
+      left: 100%;
+      border-radius: 0 var(--radius) var(--radius) 0;
+      clip-path: inset(0 100% 0 0); /* closed: rolled up against the photo */
+    }
+    .person[data-side='left'] .side-bio {
+      right: 100%;
+      border-radius: var(--radius) 0 0 var(--radius);
+      clip-path: inset(0 0 0 100%);
+    }
+    .side-inner {
+      padding: 1.5rem 1.75rem;
+    }
+    .side-bio h3 {
+      margin: 0;
+    }
+    .side-bio .role {
+      margin-bottom: 0.9rem;
+    }
+    .side-bio .bio {
+      font-size: 0.95rem;
+    }
+
+    /* open */
+    .person.is-open {
+      z-index: 30; /* above its neighbours, so the panel covers them */
+    }
+    /* open: fully shown; the extra 60px on the outer sides keep the shadow visible */
+    .person.is-open[data-side='right'] .side-bio {
+      clip-path: inset(-60px -60px -60px 0);
+    }
+    .person.is-open[data-side='left'] .side-bio {
+      clip-path: inset(-60px 0 -60px -60px);
+    }
+    .person.is-open .side-bio {
+      visibility: visible;
+      transition:
+        clip-path 0.8s cubic-bezier(0.2, 0.8, 0.2, 1),
+        visibility 0s;
+    }
+    /* the photo's corners on the panel side become square, so photo and panel join */
+    .photo {
+      transition: border-radius 0.2s ease;
+    }
+    .person.is-open[data-side='right'] .photo {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    .person.is-open[data-side='left'] .photo {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+    /* the photo stays slightly zoomed while its bio is open */
+    .person.is-open .photo img {
+      transform: scale(1.04);
+    }
+    .person.is-open .hint {
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bubble,
+    .photo,
+    .photo img,
+    .hint,
+    .side-bio {
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  // Desktop: clicking a photo opens its bio as a side panel instead of the bubble
+  const desktop = window.matchMedia('(min-width: 1001px)');
+  const cards = document.querySelectorAll<HTMLElement>('.person');
+
+  // open towards the side with more room: cards in the left half open to the right
+  const setSide = (card: HTMLElement) => {
+    const grid = card.parentElement!.getBoundingClientRect();
+    const box = card.getBoundingClientRect();
+    card.dataset.side = box.left + box.width / 2 < grid.left + grid.width / 2 ? 'right' : 'left';
+  };
+  const closeAll = (except?: HTMLElement) =>
+    cards.forEach((c) => {
+      if (c !== except) {
+        c.classList.remove('is-open');
+        c.querySelector('.person-button')?.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+  cards.forEach((card) => {
+    setSide(card);
+    const button = card.querySelector<HTMLButtonElement>('.person-button')!;
+    button.addEventListener('click', (event) => {
+      if (!desktop.matches) return; // tablets and phones: the bubble opens
+      event.preventDefault(); // stops the bubble
+      setSide(card);
+      const open = !card.classList.contains('is-open');
+      closeAll(card);
+      card.classList.toggle('is-open', open);
+      button.setAttribute('aria-expanded', String(open));
+    });
+  });
+  // a click outside or Esc closes the panel
+  document.addEventListener('click', (event) => {
+    if (!(event.target as Element).closest('.person')) closeAll();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeAll();
+  });
+  // switching to a narrow window: close the panels (the bubble takes over)
+  desktop.addEventListener('change', () => closeAll());
+</script>

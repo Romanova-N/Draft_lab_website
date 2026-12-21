@@ -1,0 +1,418 @@
+---
+// A cartoon-style "UMAP" of the research topics.
+// - Hovering anywhere over a cluster (or its label) highlights it, fades the others and pops up the methods used.
+// - Clicking the cluster or its label opens the topic on the Research page.
+// Dots are generated when the site is built, from a fixed seed, so the picture is the same on every visit.
+import { getCollection } from 'astro:content';
+import { url } from '../../lib/url';
+import { topicColors, unannotatedColor, topicMethods, methodLabel, makeRandom, type Point } from '../../lib/topic-viz';
+import TopicLegend from './TopicLegend.astro';
+
+const root = 'viz-umap';
+const W = 1000;
+const H = 510;
+const unknownLabel = 'Yet unknown';
+
+// Cluster centres and sizes in the 1000 × 620 drawing
+const layout: Record<string, { x: number; y: number; size: number }> = {
+  'inner-ear-regeneration': { x: 250, y: 165, size: 1.15 },
+  'in-utero-genetics': { x: 620, y: 140, size: 1.0 },
+  'lineage-tracing': { x: 440, y: 285, size: 0.85 },
+  'alagille-notch': { x: 800, y: 300, size: 1.05 },
+  'mirna-mrna-targeting': { x: 590, y: 410, size: 0.9 },
+};
+const unknownSpot = { x: 215, y: 405, size: 0.7 };
+// Where each label sits around its cluster; clusters not listed get a label above (top half) or below
+type Place = 'above' | 'below' | 'right' | 'top-left';
+const labelPlace: Record<string, Place> = {
+  'alagille-notch': 'above',
+  'mirna-mrna-targeting': 'right',
+};
+const { random, gaussian } = makeRandom(7);
+
+const topics = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
+const clusters = [
+  ...topics.map((t) => ({
+    id: t.id,
+    title: t.data.title,
+    href: url(`/research/#${t.id}`) as string | undefined,
+    color: topicColors[t.id] ?? '#870052',
+    methods: (topicMethods[t.id] ?? []).map(methodLabel),
+    ...(layout[t.id] ?? { x: 880, y: 540, size: 0.8 }),
+  })),
+  { id: 'unknown', title: unknownLabel, href: undefined, color: unannotatedColor, methods: [] as string[], ...unknownSpot },
+];
+
+// A cluster = a few overlapping stretched blobs of small dots
+function clusterDots(cx: number, cy: number, size: number): Point[] {
+  const dots: Point[] = [];
+  const lobes = 3;
+  const perLobe = Math.round((125 * size) / lobes);
+  for (let l = 0; l < lobes; l++) {
+    const ox = cx + gaussian() * 22 * size;
+    const oy = cy + gaussian() * 14 * size;
+    const angle = random() * Math.PI;
+    const sx = (24 + random() * 14) * size;
+    const sy = (12 + random() * 8) * size;
+    for (let i = 0; i < perLobe; i++) {
+      const u = gaussian() * sx;
+      const v = gaussian() * sy;
+      dots.push({ x: ox + u * Math.cos(angle) - v * Math.sin(angle), y: oy + u * Math.sin(angle) + v * Math.cos(angle) });
+    }
+  }
+  return dots;
+}
+// Thin trail between related clusters, like a developmental trajectory
+function bridgeDots(a: Point, b: Point, n: number): Point[] {
+  const len = Math.hypot(b.x - a.x, b.y - a.y);
+  const nx = -(b.y - a.y) / len;
+  const ny = (b.x - a.x) / len;
+  return Array.from({ length: n }, () => {
+    const t = random();
+    const off = gaussian() * 6 + Math.sin(t * Math.PI) * 22;
+    return { x: a.x + (b.x - a.x) * t + nx * off, y: a.y + (b.y - a.y) * t + ny * off };
+  });
+}
+// Outline around a set of points (convex hull, pushed outwards): the area that reacts to the mouse
+function hoverArea(points: Point[], cx: number, cy: number, pad: number): string {
+  const p = [...points].sort((a, b) => a.x - b.x || a.y - b.y);
+  const cross = (o: Point, a: Point, b: Point) => (a.x - o.x) * (b.y - o.y) - (a.y - o.y) * (b.x - o.x);
+  const lower: Point[] = [];
+  for (const q of p) {
+    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], q) <= 0) lower.pop();
+    lower.push(q);
+  }
+  const upper: Point[] = [];
+  for (const q of [...p].reverse()) {
+    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], q) <= 0) upper.pop();
+    upper.push(q);
+  }
+  const hull = [...lower.slice(0, -1), ...upper.slice(0, -1)].map((q) => {
+    const d = Math.hypot(q.x - cx, q.y - cy) || 1;
+    return { x: q.x + ((q.x - cx) / d) * pad, y: q.y + ((q.y - cy) / d) * pad };
+  });
+  return 'M' + hull.map((q) => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`).join('L') + 'Z';
+}
+
+const byId = Object.fromEntries(clusters.map((c) => [c.id, c]));
+const core: Record<string, Point[]> = Object.fromEntries(clusters.map((c) => [c.id, clusterDots(c.x, c.y, c.size)]));
+const all: Record<string, Point[]> = Object.fromEntries(clusters.map((c) => [c.id, [...core[c.id]]]));
+// Trajectory: in utero genetics → lineage tracing → inner ear. Trail dots belong to the nearer cluster.
+const chain = ['in-utero-genetics', 'lineage-tracing', 'inner-ear-regeneration'].filter((id) => byId[id]);
+for (let i = 0; i < chain.length - 1; i++) {
+  const a = byId[chain[i]];
+  const b = byId[chain[i + 1]];
+  for (const p of bridgeDots(a, b, 22)) {
+    const nearA = Math.hypot(p.x - a.x, p.y - a.y) < Math.hypot(p.x - b.x, p.y - b.y);
+    all[nearA ? a.id : b.id].push(p);
+  }
+}
+
+const drawn = clusters.map((c, i) => {
+  const dots = core[c.id];
+  const xs = dots.map((d) => d.x);
+  const ys = dots.map((d) => d.y);
+  const [minX, maxX, minY, maxY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const place: Place = labelPlace[c.id] ?? (c.y < H / 2 ? 'above' : 'below');
+  const [labelX, labelY] = {
+    above: [(minX + maxX) / 2, minY - 14],
+    below: [(minX + maxX) / 2, maxY + 14],
+    right: [maxX + 14, (minY + maxY) / 2],
+    'top-left': [minX + 24, minY - 6],
+  }[place];
+  const cardOnRight = c.x < W / 2;
+  const cardX = cardOnRight ? Math.max(...xs) + 22 : Math.min(...xs) - 22;
+  return {
+    ...c,
+    index: i,
+    dots: all[c.id].map((d) => ({ x: d.x.toFixed(1), y: d.y.toFixed(1) })),
+    area: hoverArea(dots, c.x, c.y, 16),
+    labelLeft: (labelX / W) * 100,
+    labelTop: (labelY / H) * 100,
+    place,
+    cardOnRight,
+    cardLeft: (cardX / W) * 100,
+    cardTop: (c.y / H) * 100,
+  };
+});
+
+// While a topic is hovered (cluster or label): highlight its dots, fade the others, show its card
+const ids = drawn.map((c) => c.id);
+const on = (id: string) => `.${root}:has([data-topic="${id}"]:is(:hover,:focus-visible))`;
+const css = ids
+  .map(
+    (id) =>
+      `${on(id)} .cluster:not([data-topic="${id}"]){opacity:.28}` +
+      `${on(id)} .cluster[data-topic="${id}"] .dots{transform:scale(1.06);filter:brightness(.8) saturate(1.2)}` +
+      `${on(id)} .label[data-topic="${id}"]{background:var(--navy);color:var(--white);border-color:var(--navy)}` +
+      `${on(id)} [data-card="${id}"]{display:block}`,
+  )
+  .join('\n');
+---
+
+<div class:list={['umap', root]} data-reveal>
+  <div class="plot">
+    <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Map of our research topics">
+      {
+        drawn.map((c) => {
+          const inner = (
+            <>
+              <path class="area" d={c.area} />
+              <g class="dots" style={`transform-origin:${c.x}px ${c.y}px;--i:${c.index};fill:${c.color}`}>
+                {c.dots.map((d) => (
+                  <circle cx={d.x} cy={d.y} r="4.6" />
+                ))}
+              </g>
+            </>
+          );
+          return c.href ? (
+            <a class="cluster" href={c.href} data-topic={c.id} aria-label={c.title}>
+              {inner}
+            </a>
+          ) : (
+            <g class="cluster unknown" data-topic={c.id} tabindex="0" aria-label={c.title}>
+              {inner}
+            </g>
+          );
+        })
+      }
+      <g class="axes" aria-hidden="true">
+        <path d={`M 20 ${H - 20} l 0 -60 M 20 ${H - 20} l 60 0 M 15 ${H - 73} l 5 -9 l 5 9 M 73 ${H - 25} l 9 5 l -9 5`} />
+        <text x="28" y={H - 68}>UMAP 2</text>
+        <text x="30" y={H - 28}>UMAP 1</text>
+      </g>
+    </svg>
+
+    <!-- labels: links too -->
+    {
+      drawn.map((c) => {
+        const style = `left:${c.labelLeft}%;top:${c.labelTop}%`;
+        const content = (
+          <>
+            <span class="swatch" style={`background:${c.color}`} />
+            {c.title}
+          </>
+        );
+        return c.href ? (
+          <a class:list={['label', c.place]} href={c.href} data-topic={c.id} style={style} tabindex="-1">
+            {content}
+          </a>
+        ) : (
+          <span class:list={['label', 'muted', c.place]} data-topic={c.id} style={style}>
+            {content}
+          </span>
+        );
+      })
+    }
+
+    <!-- pop-up cards with the methods -->
+    {
+      drawn.map((c) => (
+        <div class:list={['card', c.cardOnRight ? 'on-right' : 'on-left']} data-card={c.id} style={`left:${c.cardLeft}%;top:${c.cardTop}%`} aria-hidden="true">
+          {c.methods.length > 0 ? (
+            <>
+              <p class="card-sub">Methods</p>
+              <ul>
+                {c.methods.map((m, k) => (
+                  <li style={`--k:${k}`}>{m}</li>
+                ))}
+              </ul>
+              <p class="card-more">Click to read more →</p>
+            </>
+          ) : (
+            <p class="card-text">Stay tuned or propose your idea!</p>
+          )}
+        </div>
+      ))
+    }
+  </div>
+  <TopicLegend items={drawn.map((c) => ({ id: c.id, title: c.title, color: c.color, href: c.href }))} />
+</div>
+<Fragment set:html={`<style>${css}</style>`} />
+
+<style>
+  .plot {
+    position: relative;
+    max-width: 940px;
+    margin-inline: auto;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .cluster {
+    cursor: pointer;
+    outline: none;
+    transition: opacity 0.3s ease;
+  }
+  .cluster.unknown {
+    cursor: default;
+  }
+  /* invisible area around each cluster that reacts to the mouse */
+  .area {
+    fill: transparent;
+  }
+  .dots {
+    transition:
+      transform 0.35s ease,
+      filter 0.35s ease;
+  }
+  /* each dot has its own thin grey edge, so overlapping dots stay distinct (as in published UMAPs) */
+  .dots circle {
+    stroke: #7d838a;
+    stroke-width: 0.9;
+  }
+
+  .axes path {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.5;
+    opacity: 0.6;
+  }
+  .axes text {
+    font-size: 13px;
+    fill: var(--muted);
+    opacity: 0.8;
+  }
+
+  .label {
+    position: absolute;
+    z-index: 1;
+    transform: translate(-50%, 0);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    width: max-content;
+    max-width: 20rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.92);
+    border: 1px solid var(--line);
+    color: var(--navy);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+  /* position of the label relative to its anchor point (see labelPlace) */
+  .label.above {
+    transform: translate(-50%, -100%);
+  }
+  .label.right {
+    transform: translate(0, -50%);
+    max-width: 13rem; /* long names wrap onto two lines */
+    border-radius: 14px;
+  }
+  .label.top-left {
+    transform: translate(-100%, -100%);
+  }
+  .label.muted {
+    color: var(--muted);
+    cursor: default;
+  }
+  .swatch {
+    flex: 0 0 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+
+  /* methods card next to the cluster */
+  .card {
+    display: none;
+    position: absolute;
+    z-index: 2;
+    width: 15rem;
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    background: var(--white);
+    box-shadow: 0 16px 40px rgb(var(--shadow-color) / 0.22);
+    pointer-events: none;
+    animation: card-in 0.25s ease;
+  }
+  .card.on-right {
+    transform: translate(0, -50%);
+  }
+  .card.on-left {
+    transform: translate(-100%, -50%);
+  }
+  .card p {
+    margin: 0;
+  }
+  .card-sub {
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .card ul {
+    list-style: none;
+    margin: 0.45rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .card li {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--navy);
+    font-size: 0.8rem;
+    font-weight: 550;
+    animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.6, 1) backwards;
+    animation-delay: calc(120ms + var(--k) * 90ms);
+  }
+  .card-text {
+    color: var(--navy);
+    font-weight: 600;
+  }
+  .card-more {
+    margin-top: 0.6rem !important;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--blue);
+  }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6) translateY(6px);
+    }
+  }
+
+  @media (hover: none), (max-width: 640px) {
+    .label,
+    .card {
+      display: none !important;
+    }
+  }
+
+  /* clusters appear one after another when the plot scrolls into view */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .umap.is-visible .dots {
+      animation: appear 0.9s ease backwards;
+      animation-delay: calc(var(--i) * 140ms);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card,
+    .card li {
+      animation: none;
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+</style>

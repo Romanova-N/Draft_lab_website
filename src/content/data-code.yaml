@@ -1,0 +1,42 @@
+# Data and code behind our papers (Data & code page). One entry per paper, newest papers first on the page.
+# publication: file name in src/content/publications/
+# items: type data or code; repository (ArrayExpress, Zenodo, GitHub, ...); name (accession, DOI or repository name)
+
+- id: he-2026-mesoderm-barcoding
+  publication: 2026-he-in-utero-barcoding
+  note: The data will be available upon publication.
+  items:
+    - type: code
+      repository: GitHub
+      name: He_et_al-Undirected-Clonal-Coupling-Network
+      description: Clonal coupling network analysis.
+      url: "https://github.com/Emma-R-Andersson-Lab/He_et_al-Undirected-Clonal-Coupling-Network"
+
+- id: de-haan-2025-ectoderm-barcoding
+  publication: 2025-de-haan-ectoderm-barcoding-reveals
+  items:
+    - type: data
+      repository: ArrayExpress
+      name: E-MTAB-14817
+      description: Single-cell RNA-seq of E9.5 and E10.5 whole embryos, barcoded by injection into the amniotic cavity at E7.5.
+      url: "https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-14817"
+    - type: data
+      repository: ArrayExpress
+      name: E-MTAB-14691
+      description: Single-cell RNA-seq of barcode-labelled cells of the postnatal mouse cochlea.
+      url: "https://www.ebi.ac.uk/biostudies/arrayexpress/studies/E-MTAB-14691"
+    - type: code
+      repository: GitHub
+      name: E9.5-and-E10.5-embryo-lineage-tracing
+      description: Single-cell lineage tracing analysis of the E9.5 and E10.5 embryos.
+      url: "https://github.com/Emma-R-Andersson-Lab/E9.5-and-E10.5-embryo-lineage-tracing"
+    - type: code
+      repository: GitHub
+      name: DeHaan-et-al-Trex_Cochlea
+      description: Otic placode and neural crest barcoding of the cochlea.
+      url: "https://github.com/Emma-R-Andersson-Lab/DeHaan-et-al-Trex_Cochlea"
+    - type: code
+      repository: GitHub
+      name: deHaan_Apex_vs_Base_2024
+      description: Classification of inner ear cells by their anatomical region of origin.
+      url: "https://github.com/Emma-R-Andersson-Lab/deHaan_Apex_vs_Base_2024"

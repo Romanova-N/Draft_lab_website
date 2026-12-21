@@ -1,0 +1,94 @@
+# Pages CMS (https://pagescms.org): which content lab members can edit, and how the forms look.
+# Field names must match src/content.config.ts. First test: News only; more sections follow.
+settings:
+  content:
+    merge: true # keep any keys in a file that this form does not describe
+
+media:
+  - name: news
+    label: News pictures
+    input: src/assets/news
+    output: ../../assets/news # the path written into the news file
+    categories: [image]
+    rename: safe
+    maxsize: 5MB
+
+content:
+  - name: news
+    label: News
+    type: collection
+    path: src/content/news
+    filename: '{date}-{primary}.md'
+    create:
+      label: Add a news item
+    view:
+      fields: [title, date, category, draft]
+      primary: title
+      sort: [date, title]
+      search: [title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        type: string
+        required: true
+      - name: date
+        type: date
+        required: true
+        description: Shown as month and year. News are sorted by this date.
+      - name: category
+        type: select
+        required: true
+        description: The tag on the card; it also decides under which filter button the news appears.
+        options:
+          values:
+            - { value: paper, label: Paper }
+            - { value: grant, label: Grant }
+            - { value: award, label: Award }
+            - { value: people, label: New lab members }
+            - { value: lab-life, label: Lab life }
+            - { value: media, label: Media }
+      - name: draft
+        type: boolean
+        default: false
+        description: 'On: saved, but **not shown** on the website. The website is public on GitHub, so do not put confidential news here, even as a draft.'
+      - name: image
+        type: image
+        description: Optional. Landscape photos work best.
+        options:
+          media: news
+      - name: imageAlt
+        label: Picture description
+        type: string
+        description: 'What the picture shows, for people who cannot see it (e.g. "Lab members at a long dinner table"). Needed when there is a picture.'
+      - name: people
+        label: New lab members
+        type: reference
+        description: Only for "New lab members" news. Their portraits from the Team page are shown instead of a picture.
+        options:
+          collection: team
+          multiple: true
+      - name: link
+        type: object
+        description: Optional button under the text, e.g. to the paper.
+        fields:
+          - { name: label, type: string, description: 'Button text, e.g. "Read the paper"' }
+          - { name: url, label: Address (URL), type: string, pattern: { regex: '^https?://.+', message: 'Start with https://' } }
+      - name: body
+        label: Text
+        type: rich-text
+        required: true
+
+  # Only so that news can pick new lab members. Read-only for now; editing the team comes in a later step.
+  - name: team
+    label: Team (read-only for now)
+    type: collection
+    path: src/content/team
+    operations: false
+    view:
+      fields: [name, role]
+      primary: name
+    fields:
+      - { name: name, type: string, readonly: true }
+      - { name: role, type: string, readonly: true }

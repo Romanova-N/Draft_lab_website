@@ -1,0 +1,397 @@
+---
+import { getCollection, getEntry, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import TopicMedia from '../components/TopicMedia.astro';
+import PublicationItem from '../components/PublicationItem.astro';
+
+const site = (await getEntry('site', 'site'))!.data;
+const topics = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
+const collaborators = (await getCollection('collaborators')).sort((a, b) => a.data.order - b.data.order);
+// "03" for the third project, as in the project headings
+const projectNumber = (id: string) => String(topics.findIndex((t) => t.id === id) + 1).padStart(2, '0');
+// the partners listed under a project; their names link to their cards in the Collaborations section
+const partnersOf = (id: string) => collaborators.filter((c) => c.data.projects.includes(id));
+const pubs = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year || a.id.localeCompare(b.id));
+
+// Publications grouped by year, newest first. The newest years are shown open; older ones fold away.
+const years = [...new Set(pubs.map((p) => p.data.year))];
+const openYears = years.slice(0, 3);
+const olderYears = years.slice(3);
+const byYear = (y: number) => pubs.filter((p) => p.data.year === y);
+
+const topicsWithContent = await Promise.all(
+  topics.map(async (t) => ({
+    topic: t,
+    Content: (await render(t)).Content,
+    // the papers chosen in the topic file (keyPapers), otherwise its two newest tagged papers
+    keyPapers: t.data.keyPapers.length
+      ? t.data.keyPapers.map((id) => pubs.find((p) => p.id === id)).filter((p) => p !== undefined)
+      : pubs.filter((p) => p.data.topics.includes(t.id)).slice(0, 2),
+  })),
+);
+---
+
+<BaseLayout title="Research" description={site.researchIntro}>
+  <PageHeader eyebrow="Research" title="Our research" intro={site.researchIntro}>
+    <nav class="subnav" aria-label="On this page">
+      <a href="#projects">Projects</a>
+      <a href="#publications">Publications</a>
+      <a href="#collaborations">Collaborations</a>
+    </nav>
+  </PageHeader>
+
+  <!-- Projects -->
+  <Section id="projects">
+    <div class="projects">
+      {
+        topicsWithContent.map(({ topic, Content, keyPapers }, i) => (
+          <article class:list={['project', { flip: i % 2 === 1, wide: topic.data.imageWide }]} id={topic.id} data-reveal>
+            <div class="project-media">
+              <TopicMedia topic={topic.data} widths={[500, 900, 1300]} sizes={topic.data.imageWide ? '(max-width: 900px) 100vw, 680px' : '(max-width: 900px) 100vw, 520px'} />
+            </div>
+            <div class="project-text">
+              <span class="eyebrow">Project {String(i + 1).padStart(2, '0')}</span>
+              <h2>{topic.data.title}</h2>
+              <div class="project-body">
+                <Content />
+              </div>
+              {partnersOf(topic.id).length > 0 && (
+                <div class="project-partners">
+                  <span class="eyebrow">In collaboration with</span>
+                  <p>
+                    {partnersOf(topic.id).map((c, n) => (
+                      <>
+                        {n > 0 && ' · '}
+                        <a href={`#partner-${c.id}`}>{c.data.name}</a>
+                      </>
+                    ))}
+                  </p>
+                </div>
+              )}
+            </div>
+            {keyPapers.length > 0 && (
+              <div class="key-papers">
+                <p class="key-title">Key papers</p>
+                <ul>
+                  {keyPapers.map((p) => (
+                    <PublicationItem pub={p.data} compact />
+                  ))}
+                </ul>
+              </div>
+            )}
+          </article>
+        ))
+      }
+    </div>
+  </Section>
+
+  <!-- Publications -->
+  <Section tone="tint" id="publications" eyebrow="Publications" title="Publications">
+    <p class="legend" data-reveal>† Corresponding or co-corresponding author · *, # Equal contribution</p>
+    <div class="pub-years">
+      {
+        openYears.map((y) => (
+          <div class="year-block" data-reveal>
+            <h3 class="year">{y}</h3>
+            <ul class="pub-list">
+              {byYear(y).map((p) => (
+                <PublicationItem pub={p.data} />
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+      {
+        olderYears.length > 0 && (
+          <details class="older">
+            <summary>
+              Show older publications ({olderYears[olderYears.length - 1]}–{olderYears[0]})
+            </summary>
+            {olderYears.map((y) => (
+              <div class="year-block">
+                <h3 class="year">{y}</h3>
+                <ul class="pub-list">
+                  {byYear(y).map((p) => (
+                    <PublicationItem pub={p.data} />
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </details>
+        )
+      }
+    </div>
+  </Section>
+
+  <!-- Collaborations -->
+  <Section id="collaborations" eyebrow="Collaborations" title="Collaborations">
+    <div class="partners">
+      {
+        collaborators.map((c) => (
+          <article class="partner" id={`partner-${c.id}`} data-reveal>
+            {c.data.logo && <Image class="partner-logo" src={c.data.logo} alt="" height={88} />}
+            <ul class="partner-projects">
+              {c.data.projects.map((id) => (
+                <li>
+                  <a href={`#${id}`}>Project {projectNumber(id)}</a>
+                </li>
+              ))}
+            </ul>
+            <h3>{c.data.name}</h3>
+            <p class="partner-institution">{c.data.institution}</p>
+            {c.data.note && <p class="partner-note">{c.data.note}</p>}
+            {c.data.url && (
+              <a class="more" href={c.data.url}>
+                Visit website<span class="visually-hidden"> of {c.data.name}</span>
+              </a>
+            )}
+          </article>
+        ))
+      }
+    </div>
+  </Section>
+</BaseLayout>
+
+<style>
+  .subnav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+  /* jump links to the sections of this page, coloured like the main buttons */
+  .subnav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0.45rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid var(--navy);
+    background: var(--navy);
+    color: var(--white);
+    font-size: 0.92rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .subnav a:hover {
+    background: var(--blue);
+    border-color: var(--blue);
+  }
+
+  .projects {
+    display: grid;
+    gap: clamp(2.5rem, 2rem + 2vw, 4rem);
+  }
+  .project {
+    display: grid;
+    grid-template-columns: 5fr 7fr; /* smaller picture, wider text: shorter rows */
+    column-gap: clamp(1.5rem, 1rem + 2.5vw, 3.5rem);
+    row-gap: 1.25rem;
+    align-items: center;
+  }
+  /* every second project: picture on the right, text on the left, both in the first row */
+  .project.flip .project-media {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .project.flip .project-text {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .project.flip {
+    grid-template-columns: 7fr 5fr;
+  }
+  /* imageWide: a detailed figure gets the wider column and is shown in its own shape, without a frame margin */
+  .project.wide {
+    grid-template-columns: 7fr 5fr;
+  }
+  .project.wide.flip {
+    grid-template-columns: 5fr 7fr;
+  }
+  .project.wide :global(.media) {
+    aspect-ratio: auto;
+  }
+  .project.wide :global(.media img) {
+    height: auto;
+    padding: 0;
+  }
+  .project-media :global(.media) {
+    border-radius: var(--radius);
+  }
+  .project-body {
+    color: var(--muted);
+  }
+  /* key papers: a full-width row under the picture and the text, papers side by side */
+  .key-papers {
+    grid-column: 1 / -1;
+  }
+
+  /* a thin line between projects */
+  .project + .project {
+    border-top: 1px solid var(--line);
+    padding-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+  }
+  /* "In collaboration with" under the project text; names link to the partner cards */
+  .project-partners {
+    margin-top: 1.25rem;
+  }
+  .project-partners .eyebrow {
+    margin-bottom: 0.35rem;
+  }
+  .project-partners a {
+    font-weight: 600;
+    color: var(--navy);
+  }
+  .key-title {
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 0.25rem;
+  }
+  .key-papers ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 2.5rem;
+  }
+
+  .legend {
+    font-size: var(--text-sm);
+    color: var(--muted);
+    margin-top: -0.75rem;
+    margin-bottom: 1rem;
+  }
+  .year-block {
+    display: grid;
+    grid-template-columns: 7rem 1fr;
+    gap: 1rem;
+    padding-top: 0.75rem;
+  }
+  .year {
+    font-size: 1.6rem;
+    color: var(--blue);
+    padding-top: 1.05rem;
+    margin: 0;
+  }
+  .pub-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .older {
+    margin-top: 1.5rem;
+  }
+  .older summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0.6rem 1.3rem;
+    border-radius: 999px;
+    border: 1.5px solid var(--navy);
+    color: var(--navy);
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+  }
+  .older summary::-webkit-details-marker {
+    display: none;
+  }
+  .older summary:hover {
+    background: var(--navy);
+    color: var(--white);
+  }
+  .older[open] summary {
+    margin-bottom: 1rem;
+  }
+
+  /* Collaboration cards: logo, project link, name, institution, one line, website link */
+  .partners {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--gap);
+  }
+  .partner {
+    display: flex;
+    flex-direction: column;
+    padding: 1.35rem 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  /* institution logo; decorative (the institution is written below) */
+  .partner :global(.partner-logo) {
+    height: 44px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    align-self: center;
+    margin-bottom: 1rem;
+  }
+  .partner-projects {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.5rem;
+  }
+  .partner-projects a {
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--blue);
+    text-decoration: none;
+  }
+  .partner-projects a:hover {
+    text-decoration: underline;
+  }
+  .partner h3 {
+    margin: 0;
+  }
+  .partner-institution {
+    margin: 0.2rem 0 0.6rem;
+    color: var(--navy);
+    font-weight: 600;
+    font-size: 0.97rem;
+  }
+  .partner-note {
+    color: var(--muted);
+    font-size: 0.97rem;
+    flex: 1;
+  }
+
+  @media (max-width: 900px) {
+    .partners {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .project,
+    .project.flip {
+      grid-template-columns: 1fr;
+    }
+    .project.flip .project-media,
+    .project.flip .project-text {
+      grid-column: auto;
+      grid-row: auto;
+    }
+    .key-papers ul {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 600px) {
+    .partners {
+      grid-template-columns: 1fr;
+    }
+    .year-block {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .year {
+      padding-top: 0;
+    }
+  }
+</style>

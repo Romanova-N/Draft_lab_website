@@ -1,0 +1,401 @@
+---
+// Option 3: a curled embryo drawn as hexagonal "spots", like a spatial transcriptomics slide.
+// Organs are coloured by research topic; hovering one pops up the methods used for it.
+import { getCollection } from 'astro:content';
+import { url } from '../../lib/url';
+import { topicColors, unannotatedLabel, topicMethods, methodLabel, makeRandom, hoverRules } from '../../lib/topic-viz';
+import TopicLegend from './TopicLegend.astro';
+
+const root = 'viz-embryo';
+const W = 1000;
+const H = 600;
+const { random } = makeRandom(3);
+
+// --- Shape of the embryo, in "design" coordinates (scaled into the drawing below) ---
+// Centre line of the curled body from head to tail, with the body's half-thickness at each point
+const spine = [
+  [315, 235, 135], [420, 150, 108], [540, 130, 108], [665, 160, 112], [745, 260, 112], [755, 385, 102],
+  [695, 485, 86], [595, 535, 62], [505, 530, 44], [450, 495, 30], [432, 455, 19], [436, 425, 11],
+];
+// Bulges on the belly side (heart, liver and the space between them)
+const bulges = [
+  [470, 375, 88],
+  [595, 385, 98],
+  [560, 275, 95],
+];
+// Sample the centre line finely
+const samples: number[][] = [];
+for (let i = 0; i < spine.length - 1; i++) {
+  const [x1, y1, r1] = spine[i];
+  const [x2, y2, r2] = spine[i + 1];
+  for (let s = 0; s < 20; s++) {
+    const t = s / 20;
+    samples.push([x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, r1 + (r2 - r1) * t]);
+  }
+}
+const inside = (x: number, y: number) =>
+  samples.some(([sx, sy, r]) => Math.hypot(x - sx, y - sy) < r) || bulges.some(([bx, by, r]) => Math.hypot(x - bx, y - by) < r);
+
+// Organ domains (design coordinates). The first match wins. miRNA sits in the heart (placement chosen freely).
+const domains = [
+  { id: 'eye', x: 222, y: 285, r: 24 },
+  { id: 'limb', x: 690, y: 300, r: 42 }, // forelimb bud, for recognition only
+  { id: 'limb', x: 680, y: 455, r: 36 }, // hindlimb bud, for recognition only
+  { id: 'inner-ear-regeneration', x: 400, y: 245, r: 34, organ: 'Inner ear' },
+  { id: 'in-utero-genetics', x: 300, y: 180, r: 100, organ: 'Brain' },
+  { id: 'mirna-mrna-targeting', x: 460, y: 385, r: 58, organ: 'Heart' },
+  { id: 'alagille-notch', x: 590, y: 395, r: 70, organ: 'Liver' },
+  { id: 'lineage-tracing', x: 560, y: 505, r: 36, organ: 'Gut' },
+];
+
+// Design coordinates → drawing coordinates
+const S = 0.8;
+const OX = 114;
+const OY = 50;
+const toView = (x: number, y: number) => ({ x: x * S + OX, y: y * S + OY });
+
+// --- Hexagon grid ---
+const R = 8.6; // hexagon size in the drawing
+const w = Math.sqrt(3) * R;
+const hexPath = (cx: number, cy: number) => {
+  const r = R * 0.9; // small gap between spots
+  const a = (r * Math.sqrt(3)) / 2;
+  return `M${cx.toFixed(1)} ${(cy - r).toFixed(1)}l${a.toFixed(2)} ${(r / 2).toFixed(2)}v${r.toFixed(2)}l${(-a).toFixed(2)} ${(r / 2).toFixed(2)}l${(-a).toFixed(2)} ${(-r / 2).toFixed(2)}v${(-r).toFixed(2)}z`;
+};
+// For each domain, three paths with different strength (like expression levels)
+const paths: Record<string, string[]> = Object.fromEntries([...new Set(domains.map((d) => d.id)), 'tissue'].map((id) => [id, ['', '', '']]));
+let row = 0;
+for (let vy = 0; vy < H; vy += 1.5 * R, row++) {
+  for (let vx = row % 2 ? w / 2 : 0; vx < W; vx += w) {
+    const dx = (vx - OX) / S;
+    const dy = (vy - OY) / S;
+    if (!inside(dx, dy)) continue;
+    const jitter = 1 + (random() - 0.5) * 0.25; // ragged domain borders
+    const domain = domains.find((d) => Math.hypot(dx - d.x, dy - d.y) < d.r * jitter);
+    const id = domain ? domain.id : 'tissue';
+    const level = Math.min(2, Math.floor(random() * 3));
+    paths[id][level] += hexPath(vx, vy);
+  }
+}
+
+const topics = await getCollection('research');
+const title = (id: string) => topics.find((t) => t.id === id)?.data.title ?? id;
+
+// Labels with leader lines: left column ends at x = 240, right column starts at x = 850 (drawing coordinates)
+const labelSpots: Record<string, { side: 'left' | 'right'; y: number }> = {
+  'in-utero-genetics': { side: 'left', y: 95 },
+  'inner-ear-regeneration': { side: 'left', y: 250 },
+  'mirna-mrna-targeting': { side: 'left', y: 420 },
+  'alagille-notch': { side: 'right', y: 330 },
+  'lineage-tracing': { side: 'right', y: 500 },
+  tissue: { side: 'right', y: 150 },
+};
+const regions = [
+  ...domains
+    .filter((d) => d.id !== 'eye' && d.id !== 'limb')
+    .map((d) => {
+      const c = toView(d.x, d.y);
+      return {
+        id: d.id,
+        title: title(d.id),
+        organ: d.organ!,
+        color: topicColors[d.id] ?? '#870052',
+        href: url(`/research/#${d.id}`),
+        cx: c.x,
+        cy: c.y,
+        top: toView(d.x, d.y - d.r).y,
+        methods: (topicMethods[d.id] ?? []).map(methodLabel),
+      };
+    }),
+  { id: 'tissue', title: unannotatedLabel, organ: '', color: '#c7cdd3', href: undefined, ...toView(720, 250), cx: toView(720, 250).x, cy: toView(720, 250).y, top: toView(720, 160).y, methods: [] as string[] },
+];
+const lineEnd = (id: string) => {
+  const s = labelSpots[id];
+  return { x: s.side === 'left' ? 240 : 850, y: s.y };
+};
+
+const tissueShades = ['#dde1e6', '#d2d8de', '#c6cdd4'];
+const levelOpacity = [0.6, 0.8, 1];
+const css = [
+  hoverRules(root, regions.map((r) => r.id), 'data-topic', 'data-card', 'display:block'),
+  hoverRules(root, regions.map((r) => r.id), 'data-topic', 'data-label', 'color:var(--navy);font-weight:700'),
+  hoverRules(root, regions.map((r) => r.id), 'data-topic', 'data-line', 'opacity:1;stroke-width:2'),
+].join('\n');
+---
+
+<div class:list={['embryo', root]} data-reveal>
+  <div class="plot">
+    <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Embryo map of our research topics">
+      <!-- leader lines from organs to labels -->
+      <g class="lines" aria-hidden="true">
+        {
+          regions.map((r) => {
+            const e = lineEnd(r.id);
+            return (
+              <g data-line={r.id} class="line">
+                <path d={`M${r.cx.toFixed(1)} ${r.cy.toFixed(1)}L${e.x} ${e.y}`} />
+                <circle cx={r.cx.toFixed(1)} cy={r.cy.toFixed(1)} r="3.5" />
+              </g>
+            );
+          })
+        }
+      </g>
+
+      <!-- tissue without a topic -->
+      <g class="region tissue" data-topic="tissue" tabindex="0" aria-label={unannotatedLabel}>
+        {paths.tissue.map((d, i) => <path d={d} style={`fill:${tissueShades[i]}`} />)}
+      </g>
+      <!-- the eye, for recognition only -->
+      <g class="eye" aria-hidden="true">
+        {paths.eye.map((d) => <path d={d} />)}
+      </g>
+      <g class="limb" aria-hidden="true">
+        {paths.limb.map((d) => <path d={d} />)}
+      </g>
+      <!-- organs coloured by research topic -->
+      {
+        regions
+          .filter((r) => r.href)
+          .map((r) => (
+            <a class="region" href={r.href} data-topic={r.id} aria-label={`${r.title} (${r.organ})`}>
+              {paths[r.id].map((d, i) => (
+                <path d={d} style={`fill:${r.color};opacity:${levelOpacity[i]}`} />
+              ))}
+            </a>
+          ))
+      }
+    </svg>
+
+    {
+      regions.map((r) => {
+        const s = labelSpots[r.id];
+        const e = lineEnd(r.id);
+        return (
+          <span class:list={['label', s.side, { muted: !r.href }]} data-label={r.id} style={`left:${(e.x / W) * 100}%;top:${(e.y / H) * 100}%`}>
+            <span class="swatch" style={`background:${r.color}`} />
+            <span>
+              {r.title}
+              {r.organ && <small>{r.organ}</small>}
+            </span>
+          </span>
+        );
+      })
+    }
+
+    <!-- pop-up cards with the methods, one per organ -->
+    {
+      regions.map((r) => (
+        <div class="card" data-card={r.id} style={`left:${(r.cx / W) * 100}%;top:${(r.top / H) * 100}%`} aria-hidden="true">
+          <p class="card-title">
+            <span class="swatch" style={`background:${r.color}`} />
+            {r.href ? r.title : 'Not annotated yet'}
+          </p>
+          {r.methods.length > 0 ? (
+            <>
+              <p class="card-sub">Methods</p>
+              <ul>
+                {r.methods.map((m, k) => (
+                  <li style={`--k:${k}`}>{m}</li>
+                ))}
+              </ul>
+              <p class="card-more">Click to read more →</p>
+            </>
+          ) : (
+            <p class="card-sub">Stay tuned for new directions.</p>
+          )}
+        </div>
+      ))
+    }
+  </div>
+  <p class="hint">Hover over an organ to see the methods we use; click to read more.</p>
+  <TopicLegend items={regions.map((r) => ({ id: r.id, title: r.organ ? `${r.title} (${r.organ.toLowerCase()})` : r.title, color: r.color, href: r.href }))} />
+</div>
+<Fragment set:html={`<style>${css}</style>`} />
+
+<style>
+  .plot {
+    position: relative;
+    max-width: 1000px;
+    margin-inline: auto;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .region {
+    cursor: pointer;
+    outline: none;
+    transition:
+      opacity 0.3s,
+      filter 0.3s;
+  }
+  .region.tissue {
+    cursor: default;
+  }
+  .region:is(:hover, :focus-visible) {
+    filter: brightness(0.78) saturate(1.2);
+  }
+  .embryo:has(.region:is(:hover, :focus-visible)) .region:not(:hover, :focus-visible) {
+    opacity: 0.45;
+  }
+  .eye path {
+    fill: #5b6470;
+  }
+  .limb path {
+    fill: #b7bfc8;
+  }
+  .line path {
+    stroke: var(--navy);
+    stroke-width: 1.2;
+  }
+  .line circle {
+    fill: var(--navy);
+  }
+  .line {
+    opacity: 0.4;
+    transition: opacity 0.25s;
+  }
+
+  .label {
+    position: absolute;
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.45rem;
+    max-width: 14rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--navy);
+    pointer-events: none;
+    transform: translate(0, -50%);
+    transition: color 0.2s;
+  }
+  .label.left {
+    transform: translate(calc(-100% - 8px), -50%);
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+  .label.right {
+    transform: translate(8px, -50%);
+  }
+  .label small {
+    display: block;
+    font-weight: 500;
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .label.muted {
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .swatch {
+    flex: 0 0 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-top: 0.3em;
+  }
+
+  /* methods card */
+  .card {
+    display: none;
+    position: absolute;
+    z-index: 2;
+    width: 15.5rem;
+    transform: translate(-50%, calc(-100% - 10px));
+    padding: 0.9rem 1rem;
+    border-radius: 14px;
+    background: var(--white);
+    box-shadow: 0 16px 40px rgb(var(--shadow-color) / 0.22);
+    pointer-events: none;
+    animation: card-in 0.25s ease;
+  }
+  .card p {
+    margin: 0;
+  }
+  .card-title {
+    display: flex;
+    gap: 0.45rem;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.25;
+  }
+  .card-sub {
+    margin-top: 0.6rem !important;
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .card ul {
+    list-style: none;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .card li {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--tint);
+    color: var(--navy);
+    font-size: 0.8rem;
+    font-weight: 550;
+    animation: pop 0.35s cubic-bezier(0.3, 1.5, 0.6, 1) backwards;
+    animation-delay: calc(120ms + var(--k) * 90ms);
+  }
+  .card-more {
+    margin-top: 0.6rem !important;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--blue);
+  }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, calc(-100% + 4px)) scale(0.96);
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.6) translateY(6px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card,
+    .card li {
+      animation: none;
+    }
+  }
+
+  .hint {
+    text-align: center;
+    font-size: var(--text-sm);
+    color: var(--muted);
+    margin: 0.75rem 0 0;
+  }
+  @media (hover: none), (max-width: 640px) {
+    .label,
+    .lines,
+    .card,
+    .hint {
+      display: none !important;
+    }
+  }
+
+  /* spots appear when the map scrolls into view */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .embryo.is-visible svg {
+      animation: develop 1.2s ease backwards;
+    }
+  }
+  @keyframes develop {
+    from {
+      opacity: 0;
+      transform: scale(0.94);
+    }
+  }
+</style>

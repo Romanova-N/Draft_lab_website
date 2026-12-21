@@ -1,0 +1,88 @@
+---
+// The frame of every page: <head> metadata, header, page content, footer.
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import TintSwitcher from '../components/TintSwitcher.astro';
+
+interface Props {
+  title: string; // shown in the browser tab, after the page name
+  description: string; // shown by search engines and link previews
+}
+const { title, description } = Astro.props;
+const fullTitle = title === 'Home' ? 'Andersson Lab · Developmental Biology & Regeneration' : `${title} · Andersson Lab`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+// a copy on a github.io test address is kept out of search engines, so it doesn't compete with the real site
+const noindex = Astro.site?.hostname.endsWith('github.io');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="theme-color" content="#0a2540" />
+    <script is:inline>
+      // marks that JavaScript runs (enables fade-in on scroll); applies the preview colour choice before drawing
+      document.documentElement.classList.add('js');
+      try {
+        const t = localStorage.getItem('preview-tint');
+        if (t) document.documentElement.dataset.tint = t;
+        const p = localStorage.getItem('preview-palette');
+        if (p) document.documentElement.dataset.palette = p;
+        const n = localStorage.getItem('preview-news');
+        if (n) document.documentElement.dataset.news = n;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    {import.meta.env.DEV && <TintSwitcher />}
+
+    <script>
+      // Fade sections in as they scroll into view
+      const items = document.querySelectorAll('[data-reveal]');
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px' },
+      );
+      items.forEach((item) => observer.observe(item));
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -3rem;
+    z-index: 100;
+    background: var(--navy);
+    color: var(--white);
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius-sm);
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+</style>

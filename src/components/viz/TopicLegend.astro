@@ -1,0 +1,60 @@
+---
+// Colour legend with links, shown instead of in-picture labels on phones and touch screens.
+interface Props {
+  items: { id: string; title: string; color: string; href?: string }[];
+}
+const { items } = Astro.props;
+---
+
+<ul class="legend">
+  {
+    items.map((i) => (
+      <li>
+        <span class="swatch" style={`background:${i.color}`} />
+        {i.href ? <a href={i.href}>{i.title}</a> : <span class="muted">{i.title}</span>}
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .legend {
+    display: none;
+    list-style: none;
+    margin: 1.25rem auto 0;
+    padding: 0;
+    max-width: 34rem;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.92rem;
+  }
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 32px;
+  }
+  .swatch {
+    flex: 0 0 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  a {
+    color: var(--navy);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  @media (hover: none), (max-width: 640px) {
+    .legend {
+      display: grid;
+    }
+  }
+  @media (max-width: 420px) {
+    .legend {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

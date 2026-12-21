@@ -1,0 +1,281 @@
+---
+// Interactive "UMAP" of the lab's research topics. Each research topic is a cluster of dots.
+// Hovering a cluster enlarges and darkens it and shows its name; clicking opens the topic on the Research page.
+// The dots are generated when the site is built, from a fixed seed, so the picture is the same on every visit.
+import { getCollection } from 'astro:content';
+import { url } from '../lib/url';
+
+// Position (in a 1000 × 620 drawing), relative size and colour of each cluster, by research topic file name.
+// Colours are from Karolinska Institutet's palette plus the light blue of the lab logo.
+// A new topic that is not listed here gets one of the free spots below.
+const layout: Record<string, { x: number; y: number; size: number; color: string }> = {
+  'inner-ear-regeneration': { x: 240, y: 190, size: 1.15, color: '#4db5bc' },
+  'in-utero-genetics': { x: 600, y: 140, size: 1.0, color: '#ff876f' },
+  'lineage-tracing': { x: 450, y: 330, size: 0.85, color: '#f59a00' },
+  'alagille-notch': { x: 815, y: 330, size: 1.05, color: '#54b986' },
+  'mirna-mrna-targeting': { x: 610, y: 495, size: 0.9, color: '#549cd8' },
+};
+const freeSpots = [
+  { x: 860, y: 520, size: 0.8, color: '#b84145' },
+  { x: 120, y: 360, size: 0.8, color: '#870052' },
+];
+const unannotated = { x: 220, y: 485, size: 0.7, color: '#b3bac2', label: 'Not annotated yet · stay tuned' };
+
+const topics = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
+
+// Small random-number generator with a fixed seed (mulberry32), so the plot never changes between builds
+function makeRandom(seed: number) {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const random = makeRandom(20261220);
+const gaussian = () => Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
+
+// One cluster = a few overlapping, stretched blobs of dots, which gives the irregular UMAP look
+function makeDots(cx: number, cy: number, size: number) {
+  const dots: { x: number; y: number }[] = [];
+  const lobes = 3;
+  const perLobe = Math.round((120 * size) / lobes);
+  for (let l = 0; l < lobes; l++) {
+    const ox = cx + gaussian() * 28 * size;
+    const oy = cy + gaussian() * 20 * size;
+    const angle = random() * Math.PI;
+    const sx = (22 + random() * 18) * size;
+    const sy = (10 + random() * 10) * size;
+    for (let i = 0; i < perLobe; i++) {
+      const u = gaussian() * sx;
+      const v = gaussian() * sy;
+      dots.push({ x: ox + u * Math.cos(angle) - v * Math.sin(angle), y: oy + u * Math.sin(angle) + v * Math.cos(angle) });
+    }
+  }
+  return dots;
+}
+
+const clusters = [
+  ...topics.map((t, i) => {
+    const spot = layout[t.id] ?? freeSpots[i % freeSpots.length];
+    return { id: t.id, label: t.data.title, href: url(`/research/#${t.id}`), ...spot };
+  }),
+  { id: 'unannotated', href: undefined, ...unannotated },
+].map((c, i) => {
+  const dots = makeDots(c.x, c.y, c.size);
+  const top = Math.min(...dots.map((d) => d.y));
+  return { ...c, index: i, dots, labelLeft: (c.x / 1000) * 100, labelTop: ((top - 10) / 620) * 100 };
+});
+
+// Show a cluster's label while that cluster is hovered or focused
+const labelCss = clusters
+  .map((c) => `.umap:has([data-cluster="${c.id}"]:is(:hover,:focus-visible)) [data-label="${c.id}"]{opacity:1;transform:translate(-50%,-100%)}`)
+  .join('\n');
+---
+
+<div class="umap" data-reveal>
+  <svg viewBox="0 0 1000 620" role="group" aria-label="Map of our research topics">
+    {
+      clusters.map((c) => {
+        const dots = (
+          <g class="dots" style={`transform-origin:${c.x}px ${c.y}px;--i:${c.index};fill:${c.color}`}>
+            {c.dots.map((d) => (
+              <circle cx={d.x.toFixed(1)} cy={d.y.toFixed(1)} r="3.6" />
+            ))}
+          </g>
+        );
+        return c.href ? (
+          <a class="cluster" href={c.href} data-cluster={c.id} aria-label={c.label}>
+            {dots}
+          </a>
+        ) : (
+          <g class="cluster unannotated" data-cluster={c.id} tabindex="0" aria-label={c.label}>
+            {dots}
+          </g>
+        );
+      })
+    }
+    <!-- axis arrows, as on a real UMAP plot -->
+    <g class="axes" aria-hidden="true">
+      <path d="M 20 600 L 20 530 M 20 600 L 90 600" />
+      <path d="M 14 538 L 20 528 L 26 538 M 82 594 L 92 600 L 82 606" />
+      <text x="28" y="545">UMAP 2</text>
+      <text x="36" y="590">UMAP 1</text>
+    </g>
+  </svg>
+
+  {
+    clusters.map((c) => (
+      <span class:list={['umap-label', { muted: !c.href }]} data-label={c.id} style={`left:${c.labelLeft}%;top:${c.labelTop}%`}>
+        {c.label}
+      </span>
+    ))
+  }
+</div>
+<!-- On phones and touch screens (no hover) a legend replaces the floating labels -->
+<ul class="umap-legend">
+  {
+    clusters.map((c) => (
+      <li>
+        <span class="swatch" style={`background:${c.color}`} />
+        {c.href ? <a href={c.href}>{c.label}</a> : <span class="muted-text">{c.label}</span>}
+      </li>
+    ))
+  }
+</ul>
+<p class="umap-hint">
+  <span class="hint-mouse">Hover over a cluster to explore our research. Click to read more.</span>
+  <span class="hint-touch">Tap a cluster or a topic to read more.</span>
+</p>
+
+<Fragment set:html={`<style>${labelCss}</style>`} />
+
+<style>
+  .umap {
+    position: relative;
+    max-width: 1000px;
+    margin-inline: auto;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .cluster {
+    cursor: pointer;
+    outline: none;
+    transition: opacity 0.3s ease;
+  }
+  .cluster.unannotated {
+    cursor: default;
+  }
+  .dots {
+    opacity: 0.82;
+    transition:
+      transform 0.35s ease,
+      filter 0.35s ease,
+      opacity 0.35s ease;
+  }
+  /* the cluster under the mouse grows a little and gets darker */
+  .cluster:is(:hover, :focus-visible) .dots {
+    transform: scale(1.08);
+    filter: brightness(0.72) saturate(1.25);
+    opacity: 1;
+  }
+  /* the other clusters fade back */
+  .umap:has(.cluster:is(:hover, :focus-visible)) .cluster:not(:hover, :focus-visible) {
+    opacity: 0.3;
+  }
+
+  .axes path {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.5;
+    opacity: 0.6;
+  }
+  .axes text {
+    font-size: 13px;
+    fill: var(--muted);
+    opacity: 0.8;
+  }
+
+  .umap-label {
+    position: absolute;
+    transform: translate(-50%, -80%);
+    opacity: 0;
+    pointer-events: none;
+    white-space: nowrap;
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 0.92rem;
+    font-weight: 600;
+    box-shadow: var(--shadow);
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease;
+  }
+  .umap-label.muted {
+    background: var(--white);
+    color: var(--muted);
+    border: 1px solid var(--line);
+  }
+
+  .umap-hint {
+    text-align: center;
+    font-size: var(--text-sm);
+    color: var(--muted);
+    margin: 1rem 0 0;
+  }
+  .hint-touch {
+    display: none;
+  }
+
+  .umap-legend {
+    display: none;
+    list-style: none;
+    margin: 1.25rem auto 0;
+    padding: 0;
+    max-width: 34rem;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.92rem;
+  }
+  .umap-legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 32px;
+  }
+  .swatch {
+    flex: 0 0 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .umap-legend a {
+    color: var(--navy);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .muted-text {
+    color: var(--muted);
+  }
+
+  /* Phones and touch screens: no hover, so the legend replaces the floating labels */
+  @media (hover: none), (max-width: 640px) {
+    .umap-label {
+      display: none;
+    }
+    .umap-legend {
+      display: grid;
+    }
+    .hint-mouse {
+      display: none;
+    }
+    .hint-touch {
+      display: inline;
+    }
+  }
+  @media (max-width: 420px) {
+    .umap-legend {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Clusters appear one after another when the plot scrolls into view */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .umap.is-visible .dots {
+      /* "backwards": hidden during the delay, and afterwards the hover effect still works */
+      animation: appear 0.9s ease backwards;
+      animation-delay: calc(var(--i) * 140ms);
+    }
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+  }
+</style>

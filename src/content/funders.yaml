@@ -1,0 +1,108 @@
+# featured = shown large on the home page; current = shown as a list on the home page; additional = older or smaller support
+# --- Featured: large cards on the home page (label = years of the grant) ---
+- id: kaw-hearing-2026
+  order: 1
+  name: Knut and Alice Wallenberg Foundation
+  tier: featured
+  label: 2026–2031
+  note: Our new project on comparative regeneration studies facilitating hearing restoration.
+  url: https://kaw.wallenberg.org/en/press/30-outstanding-research-projects-awarded-total-sek-900-million
+  logo: ../assets/funders/kaw-en.svg
+- id: erc-proof-of-concept
+  order: 2
+  name: "ERC Proof of Concept Grant: In_UteROBO"
+  tier: featured
+  label: 2026–2028
+  note: Scaling up and automating in utero nano-injection with a robot, so that other labs can use it and fewer laboratory animals are needed.
+  url: https://news.ki.se/erc-proof-of-concept-grant-to-emma-andersson-will-lead-to-fewer-laboratory-animals
+  logo: ../assets/funders/erc-eu.png
+- id: erc-limitless
+  order: 3
+  name: "ERC Consolidator Grant: LIMITLESS"
+  tier: featured
+  label: 2025–2030
+  note: A five-year programme developing whole-organism genetic manipulation through in utero nano-injection.
+  url: https://erc.europa.eu/news-events/news/consolidator-grants-2024-examples-projects#LIMITLESS
+  logo: ../assets/funders/erc-eu.png
+
+# --- Current and recent support: list on the home page, "year · name", newest first.
+# Only grants and prizes from 2020 on with Emma as the main recipient. year = start of the grant or year of the prize.
+- id: goran-gustafsson-prize
+  name: Göran Gustafsson Prize
+  tier: current
+  year: 2026
+  note: "Prize in Medicine: “For the development of innovative methodology for basic and translational studies of early embryonic development.”"
+  url: https://www.kva.se/nyheter/over-40-miljoner-i-goran-gustafssonpriser-till-yngre-forskare/
+- id: leo-foundation
+  name: LEO Foundation
+  tier: current
+  year: 2025
+  note: "Unraveling Skin Origins: Developing In Utero Gene Manipulation Tools to Decipher Ectoderm and Mesoderm Contributions to Skin Health and Disease"
+  url: https://leo-foundation.org/en/grant-geography/sweden/
+- id: vr-2025-reduction
+  name: Swedish Research Council
+  tier: current
+  year: 2025
+  note: Reduction and refinement of mouse usage with in utero engineered mouse models
+- id: ki-stratregen
+  name: KI StratRegen
+  tier: current
+  year: 2025
+  note: Senior grant 2025–2026
+  url: https://ki.se/en/research/research-areas-centres-and-networks/strategic-research-areas/stratregen-strategic-research-area-in-stem-cells-and-regenerative-medicine/senior-grants-2025-2026
+- id: vr-2024-liver-innervation
+  name: Swedish Research Council
+  tier: current
+  year: 2024
+  note: "Liver innervation goes viral: mechanisms and functions of neurobiliary cross-talk during development"
+- id: ki-stratneuro
+  name: KI StratNeuro
+  tier: current
+  year: 2024
+  note: "New technology grant: Cranial placode targeting: beyond state-of-the-art manipulation of neurogenic placodes"
+  url: https://news.ki.se/stratneuro-awards-new-technology-grant
+- id: horselforskningsfonden
+  name: Hörselforskningsfonden
+  tier: current
+  year: 2024
+  note: En karta över innerörats utveckling (a map of inner ear development)
+  url: https://hrf.se/nyheter/over-23-miljoner-till-horselforskningen/
+- id: vr-2022-beyond-neptune
+  name: Swedish Research Council
+  tier: current
+  year: 2022
+  note: "Beyond NEPTUNE (Neural plate targeting with in utero nano-injection): Targeting new organ systems to Reduce the numbers of mice used in science"
+- id: kaw-cell-fate-2020
+  name: KAW Foundation
+  tier: current
+  year: 2020
+  note: Decoding cell fate with lineage-tracing in utero transduction
+  url: https://kaw.wallenberg.org/en/research/scientists-reveal-how-stem-cells-decide-develop
+- id: vr-2020-notch-portal-vein
+  name: Swedish Research Council
+  tier: current
+  year: 2020
+  note: "Unravelling the Notch code in hepatic portal vein mesenchyme: Master controller of portal triad development and architecture?"
+
+# --- Additional: stored, not shown on the site (before 2020, not led by Emma, or year not found) ---
+- {id: kaw-petzold, name: Knut and Alice Wallenberg Foundation, tier: additional, note: "Collaborative project with the Katja Petzold Lab, 2016–2021", url: "https://kaw.wallenberg.org/sma-molekyler-styr-hjarnans-utveckling-och-cancer"}
+- {id: swedish-foundations-starting-grant, name: Swedish Foundations’ Starting Grant, tier: additional, note: "2019 recipient", url: "https://news.ki.se/swedish-foundations-starting-grant-to-ki-researcher-emma-andersson"}
+- {id: hjarnfonden, name: Hjärnfonden, tier: additional, note: "year not found", url: "https://www.hjarnfonden.se/"}
+- {id: novo-nordisk-foundation, name: Novo Nordisk Foundation, tier: additional, note: "year not found", url: "https://novonordiskfonden.dk/en/"}
+- {id: easl-alagille-award, name: EASL Daniel Alagille Award, tier: additional, url: "https://www.easl.eu/"}
+- {id: easl-mentorship-award, name: EASL Mentorship Award, tier: additional, url: "https://www.easl.eu/research/support/mentorship-programme"}
+- {id: cimed, name: Center for Innovative Medicine, tier: additional, url: "https://ki.se/en/research/cimed-center-for-innovative-medicine"}
+- {id: hjart-lungfonden, name: Heart and Lung Foundation, tier: additional, url: "https://www3.hjart-lungfonden.se/"}
+- {id: jeanssons, name: Jeanssons Stiftelser, tier: additional, url: "http://www.jeanssonsstiftelser.se/"}
+- {id: ake-wiberg, name: Åke Wibergs Stiftelse, tier: additional, url: "http://ake-wiberg.se/"}
+- {id: barncancerfonden, name: Barncancerfonden, tier: additional, url: "http://www.barncancerfonden.se/"}
+- {id: wallstroms, name: Alex & Eva Wallströms Stiftelse, tier: additional, url: "https://internwebben.ki.se/sv/alex-och-eva-wallstroms-stiftelse-vetenskaplig-forskning-och-utbildning"}
+- {id: hagberg-award, name: Sven and Ebba-Christina Hagberg Award, tier: additional, url: "http://ki.se/om-ki/sven-och-ebba-christina-hagbergs-pris"}
+- {id: ollie-elof-ericsson, name: Ollie och Elof Ericssons Stiftelse, tier: additional, url: "http://oestiftelse.se/"}
+- {id: tornspiran, name: Tornspiran Stiftelse, tier: additional, url: "http://stiftelsentornspiran.se/start.php"}
+- {id: thurings, name: Fredrik och Ingrid Thurings Stiftelse, tier: additional, url: "http://www.thuringsstiftelse.com/"}
+- {id: lars-hiertas, name: Lars Hiertas Minne, tier: additional, url: "http://www.larshiertasminne.se/"}
+- {id: ahlen, name: Åhlén-stiftelsen, tier: additional, url: "http://www.ahlen-stiftelsen.se/"}
+- {id: tore-nilsson, name: Tore Nilssons Stiftelse, tier: additional, url: "http://www.torenilsonsstiftelse.nu/"}
+- {id: wera-ekstrom, name: Wera Ekströms Stiftelse, tier: additional, url: "http://www.stiftelseansokan.se/Pages/Ekstrom.aspx"}
+- {id: ki-assistant-professor, name: KI Assistant Professor Funding, tier: additional, url: "https://internwebben.ki.se/sv/andra-tilldelningen-av-medel-juniora-forskare-inom-karriartrappan"}

@@ -1,0 +1,263 @@
+---
+// Option 2: the research topics as a lineage tree that grows from "Development".
+// Branches draw themselves when the tree scrolls into view; hovering a topic lights up its path from the root.
+import { getCollection } from 'astro:content';
+import { url } from '../../lib/url';
+import { topicColors, unannotatedColor, unannotatedLabel, makeRandom, dotsPath, hoverRules } from '../../lib/topic-viz';
+import HoverDetail from './HoverDetail.astro';
+import TopicLegend from './TopicLegend.astro';
+
+const root = 'viz-tree';
+const W = 1000;
+const H = 620;
+
+// DRAFT grouping of the topics into branches, to be decided by the lab.
+const groups = [
+  { id: 'tools', label: 'Tools', x: 330, y: 135, topics: ['in-utero-genetics', 'lineage-tracing'] },
+  { id: 'organs', label: 'Organs & regeneration', x: 330, y: 360, topics: ['inner-ear-regeneration', 'alagille-notch'] },
+  { id: 'molecules', label: 'Molecular rules', x: 330, y: 515, topics: ['mirna-mrna-targeting'] },
+];
+const rootNode = { x: 70, y: 330 };
+const leafX = 660;
+const leafY: Record<string, number> = {
+  'in-utero-genetics': 70,
+  'lineage-tracing': 195,
+  'inner-ear-regeneration': 315,
+  'alagille-notch': 420,
+  'mirna-mrna-targeting': 515,
+};
+
+const topics = (await getCollection('research')).sort((a, b) => a.data.order - b.data.order);
+const { random, gaussian } = makeRandom(11);
+
+// Smooth branch from one point to another
+const curve = (a: { x: number; y: number }, b: { x: number; y: number }) => {
+  const xm = (a.x + b.x) / 2;
+  return `M${a.x} ${a.y}C${xm} ${a.y} ${xm} ${b.y} ${b.x} ${b.y}`;
+};
+// A small clone of cells at the end of a branch
+const clone = (x: number, y: number) =>
+  dotsPath(Array.from({ length: 34 }, () => ({ x: x + 16 + Math.abs(gaussian()) * 14, y: y + gaussian() * 9 + (random() - 0.5) * 4 })));
+
+const leaves = topics
+  .map((t) => {
+    const group = groups.find((g) => g.topics.includes(t.id)) ?? groups[2];
+    const y = leafY[t.id] ?? 590;
+    const leaf = { x: leafX, y };
+    return {
+      id: t.id,
+      title: t.data.title,
+      text: t.data.summary,
+      href: url(`/research/#${t.id}`),
+      color: topicColors[t.id] ?? '#870052',
+      group,
+      trunk: curve(rootNode, group),
+      branch: curve(group, leaf),
+      clone: clone(leaf.x, leaf.y),
+      y,
+    };
+  });
+const unannotated = {
+  id: 'unannotated',
+  title: unannotatedLabel,
+  text: 'New directions in the making.',
+  color: unannotatedColor,
+  // own fork below the others, so it does not cross the other branches
+  path: curve(rootNode, { x: 330, y: 590 }) + curve({ x: 330, y: 590 }, { x: leafX, y: 595 }),
+  clone: clone(leafX, 595),
+  y: 595,
+};
+const css = hoverRules(root, [...leaves.map((l) => l.id), 'unannotated'], 'data-topic', 'data-label', 'color:var(--navy);transform:translate(6px,-50%)');
+---
+
+<div class:list={['tree', root]} data-reveal>
+  <div class="plot">
+    <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Our research topics as a lineage tree">
+      <!-- trunks: root to the three groups -->
+      {groups.map((g) => <path class="branch trunk" d={curve(rootNode, g)} pathLength="1" />)}
+      <!-- the not-yet-annotated branch, dashed -->
+      <g class="leaf unannotated" data-topic="unannotated" tabindex="0" aria-label={unannotated.title}>
+        <path class="branch dashed" d={unannotated.path} />
+        <path class="clone" d={unannotated.clone} style={`stroke:${unannotated.color}`} />
+      </g>
+      {
+        leaves.map((l) => (
+          <a class="leaf" href={l.href} data-topic={l.id} aria-label={l.title}>
+            <path class="branch twig" d={l.branch} pathLength="1" style={`stroke:${l.color}`} />
+            <path class="highlight" d={l.trunk + l.branch} style={`stroke:${l.color}`} />
+            <path class="clone" d={l.clone} style={`stroke:${l.color}`} />
+          </a>
+        ))
+      }
+      <!-- nodes -->
+      <circle class="node root-node" cx={rootNode.x} cy={rootNode.y} r="9" />
+      {groups.map((g) => <circle class="node" cx={g.x} cy={g.y} r="6" />)}
+    </svg>
+
+    <span class="root-label" style={`left:${(rootNode.x / W) * 100}%;top:${((rootNode.y + 22) / H) * 100}%`}>Development</span>
+    {
+      groups.map((g) => (
+        <span class="group-label" style={`left:${(g.x / W) * 100}%;top:${((g.y - 14) / H) * 100}%`}>
+          {g.label}
+        </span>
+      ))
+    }
+    {
+      [...leaves, unannotated].map((l) => (
+        <span class:list={['leaf-label', { muted: l.id === 'unannotated' }]} data-label={l.id} style={`left:${((leafX + 52) / W) * 100}%;top:${(l.y / H) * 100}%`}>
+          {l.title}
+        </span>
+      ))
+    }
+  </div>
+  <HoverDetail
+    root={root}
+    hint="Hover over a branch for a short summary; click to read more."
+    items={[...leaves, unannotated].map((l) => ({ id: l.id, title: l.title, text: l.text, color: l.color }))}
+  />
+  <TopicLegend items={[...leaves.map((l) => ({ id: l.id, title: l.title, color: l.color, href: l.href })), { id: 'unannotated', title: unannotated.title, color: unannotated.color }]} />
+</div>
+<Fragment set:html={`<style>${css}</style>`} />
+
+<style>
+  .plot {
+    position: relative;
+    max-width: 1000px;
+    margin-inline: auto;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .branch {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .trunk {
+    stroke: var(--navy);
+    opacity: 0.35;
+  }
+  .twig {
+    opacity: 0.75;
+  }
+  .dashed {
+    stroke: var(--muted);
+    stroke-dasharray: 6 8;
+    opacity: 0.6;
+  }
+  .highlight {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: round;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .clone {
+    fill: none;
+    stroke-width: 5;
+    stroke-linecap: round;
+    opacity: 0.9;
+    transition: filter 0.3s;
+  }
+  .node {
+    fill: var(--white);
+    stroke: var(--navy);
+    stroke-width: 2.5;
+  }
+  .root-node {
+    fill: var(--navy);
+  }
+
+  .leaf {
+    cursor: pointer;
+    outline: none;
+    transition: opacity 0.3s;
+  }
+  .leaf.unannotated {
+    cursor: default;
+  }
+  .leaf:is(:hover, :focus-visible) .highlight {
+    opacity: 1;
+  }
+  .leaf:is(:hover, :focus-visible) .clone {
+    filter: brightness(0.75) saturate(1.2);
+  }
+  .tree:has(.leaf:is(:hover, :focus-visible)) .leaf:not(:hover, :focus-visible) {
+    opacity: 0.3;
+  }
+
+  .root-label,
+  .group-label,
+  .leaf-label {
+    position: absolute;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .root-label {
+    transform: translate(-30%, 0);
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 0.95rem;
+  }
+  .group-label {
+    transform: translate(-50%, -100%);
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .leaf-label {
+    transform: translate(0, -50%);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--navy);
+    transition:
+      color 0.25s,
+      transform 0.25s;
+  }
+  .leaf-label.muted {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  /* Growing animation: trunks first, then twigs, then the clones */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .tree .trunk,
+    :global(.js) .tree .twig {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    :global(.js) .tree .clone {
+      opacity: 0;
+    }
+    :global(.js) .tree.is-visible .trunk {
+      animation: grow 0.8s ease forwards;
+    }
+    :global(.js) .tree.is-visible .twig {
+      animation: grow 0.8s ease 0.6s forwards;
+    }
+    :global(.js) .tree.is-visible .clone {
+      animation: bud 0.6s ease 1.2s forwards;
+    }
+  }
+  @keyframes grow {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes bud {
+    to {
+      opacity: 0.9;
+    }
+  }
+
+  @media (hover: none), (max-width: 640px) {
+    .leaf-label,
+    .group-label {
+      display: none;
+    }
+  }
+</style>

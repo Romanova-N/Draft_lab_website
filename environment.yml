@@ -1,0 +1,8 @@
+# Environment for building and previewing the website.
+# Create once:   mamba env create -f environment.yml
+# Use:           mamba activate labsite
+name: labsite
+channels:
+  - conda-forge
+dependencies:
+  - nodejs=24  # runs Astro and npm; 24 is a long-term-support (LTS) release

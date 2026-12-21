@@ -1,0 +1,23 @@
+# build output and dependencies
+dist/
+.astro/
+node_modules/
+
+# local only
+assets_incoming/
+*.private.*
+.env
+.env.*
+
+# system
+.DS_Store
+
+# Claude Code helper folders
+**/.claude/.cc-writes/
+
+# conda/mamba download cache
+cache/
+
+# Claude Code local folders (settings stay on each computer)
+.claude/
+**/.claude/

@@ -1,0 +1,248 @@
+---
+import { getCollection, getEntries, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import NewsCard from '../components/NewsCard.astro';
+import { url } from '../lib/url';
+
+const site = (await getEntry('site', 'site'))!.data;
+// newest first; items from the same month by file name. Drafts are left out.
+const news = (await getCollection('news', (n) => !n.data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id),
+);
+const newest = news[0];
+
+// one block per year, newest year first
+const years = [...new Set(news.map((n) => n.data.date.getFullYear()))];
+
+// "Highlights of the year": news chosen in site.yaml, plus a card listing who joined that year
+const highlightYear = site.newsHighlights?.year;
+const highlightItems = site.newsHighlights?.items ?? [];
+const joined = news
+  .filter((n) => n.data.category === 'people' && n.data.date.getFullYear() === highlightYear)
+  .reverse(); // in the order they joined
+const newMembers = await getEntries(joined.flatMap((n) => n.data.people));
+
+const filters = [
+  { id: 'all', label: 'All' },
+  { id: 'papers', label: 'Papers' },
+  { id: 'awards', label: 'Awards & grants' },
+  { id: 'life', label: 'People & lab life' },
+  { id: 'media', label: 'Media' },
+];
+---
+
+<BaseLayout title="News" description="New papers, grants and awards, new members and life in the Andersson Lab.">
+  <PageHeader eyebrow="News" title="What's new" intro="New papers, grants and awards, new members and life in the lab." />
+
+  <!-- TEMPORARY option "Highlights of the year" (switch in the preview); hidden in the other option -->
+  {
+    highlightYear && (
+      <Section tone="tint" eyebrow="Highlights" title={`Highlights of ${highlightYear}`}>
+        <div class="news-grid highlights-only-grid">
+          {highlightItems.map((id) => {
+            if (id === 'new-members') {
+              return (
+                <article class="members-card" data-reveal>
+                  <p class="members-meta">{highlightYear} · {newMembers.length} new members</p>
+                  <h3>Meet our new lab members</h3>
+                  <ul>
+                    {newMembers.map((p) => (
+                      <li>
+                        <strong>{p.data.name}</strong> · {p.data.role}
+                      </li>
+                    ))}
+                  </ul>
+                  <a class="more" href={url('/team/')}>Meet the team</a>
+                </article>
+              );
+            }
+            const item = news.find((n) => n.id === id);
+            return item && <NewsCard item={item} />;
+          })}
+        </div>
+      </Section>
+    )
+  }
+
+  <Section>
+    <h2 class="all-news-title">All news</h2>
+    <div class="feed" data-filter="all">
+      <div class="filters" role="group" aria-label="Show news about">
+        {
+          filters.map((f) => (
+            <button type="button" data-filter-button={f.id} aria-pressed={f.id === 'all' ? 'true' : 'false'}>
+              {f.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <!-- the newest story as a big card (option "Stream"); with a filter on, it shows in its year instead -->
+      {newest && <NewsCard item={newest} layout="feature" class="feature-card" />}
+
+      {
+        years.map((year) => (
+          <div class="year-block" data-year-block>
+            <h2 class="year">{year}</h2>
+            <div class="news-grid">
+              {news
+                .filter((n) => n.data.date.getFullYear() === year)
+                .map((n) => (
+                  <NewsCard item={n} class={n.id === newest?.id ? 'newest-in-grid' : undefined} />
+                ))}
+            </div>
+          </div>
+        ))
+      }
+      <p class="no-news" hidden>No news of this kind yet.</p>
+    </div>
+  </Section>
+
+</BaseLayout>
+
+<style>
+  .news-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--gap);
+  }
+
+  /* filter buttons */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: var(--gap);
+  }
+  .filters button {
+    min-height: 44px;
+    padding: 0.45rem 1.1rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--white);
+    color: var(--navy);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .filters button:hover {
+    border-color: var(--navy);
+  }
+  .filters button[aria-pressed='true'] {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--white);
+  }
+
+  .year-block {
+    margin-top: clamp(2rem, 1.5rem + 2vw, 3rem);
+  }
+  .year {
+    font-size: clamp(1.3rem, 1.15rem + 0.8vw, 1.7rem);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  /* text-only card listing the new members of the year */
+  .members-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1.3rem 1.4rem 1.5rem;
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow: var(--shadow);
+  }
+  .members-meta {
+    margin-bottom: 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 650;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--blue);
+  }
+  .members-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.25rem 0 1rem;
+    flex: 1;
+    color: var(--muted);
+    font-size: 0.97rem;
+  }
+  .members-card li {
+    padding: 0.3rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .members-card li strong {
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  /* TEMPORARY: two options, switched in the preview ("News" row). Without a choice: "Stream".
+     Stream     = big card for the newest story, then all news by year.
+     Highlights = "Highlights of the year" band, then all news by year (no big card). */
+  :global(:root:not([data-news='highlights']) section:has(.highlights-only-grid)),
+  :global(:root:not([data-news='highlights'])) .all-news-title {
+    display: none;
+  }
+  :global(:root[data-news='highlights']) .feed :global(.feature-card) {
+    display: none;
+  }
+  /* in "Stream", the newest story is the big card, so it is not repeated in its year... */
+  :global(:root:not([data-news='highlights'])) .feed[data-filter='all'] :global(.newest-in-grid) {
+    display: none;
+  }
+  /* ...unless a filter is on: then the big card hides and the story shows in its year */
+  .feed:not([data-filter='all']) :global(.feature-card) {
+    display: none;
+  }
+  .feed :global(.feature-card) {
+    margin-bottom: 0;
+  }
+  /* "Stream": half the space between the page intro and the news */
+  :global(:root:not([data-news='highlights']) section:has(.feed)) {
+    padding-top: clamp(0.5rem, 0.25rem + 1vw, 1rem);
+  }
+  .feed :global([data-hidden]) {
+    display: none;
+  }
+
+  @media (max-width: 1000px) {
+    .news-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 640px) {
+    .news-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  // Filter buttons: show only the news of one kind; years without such news are hidden
+  const feed = document.querySelector<HTMLElement>('.feed');
+  if (feed) {
+    const buttons = feed.querySelectorAll<HTMLButtonElement>('[data-filter-button]');
+    const show = (filter: string) => {
+      feed.dataset.filter = filter;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filterButton === filter)));
+      let any = false;
+      feed.querySelectorAll<HTMLElement>('[data-year-block]').forEach((block) => {
+        let inYear = 0;
+        block.querySelectorAll<HTMLElement>('[data-group]').forEach((card) => {
+          const match = filter === 'all' || card.dataset.group === filter;
+          card.toggleAttribute('data-hidden', !match);
+          if (match) inYear++;
+        });
+        block.toggleAttribute('data-hidden', inYear === 0);
+        if (inYear) any = true;
+      });
+      feed.querySelector<HTMLElement>('.no-news')!.hidden = any;
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.filterButton!)));
+  }
+</script>

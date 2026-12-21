@@ -1,0 +1,233 @@
+---
+// Sticky header: logo on the left, menu on the right; on phones the menu opens from a button.
+import { Image } from 'astro:assets';
+import logo from '../assets/lab/logo.png';
+import { url, navigation } from '../lib/url';
+
+const current = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
+const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
+---
+
+<header class="site-header" data-header>
+  <div class="container header-inner">
+    <a class="brand" href={url('/')} aria-label="Andersson Lab, home">
+      <Image src={logo} alt="" height={36} loading="eager" />
+      <span class="brand-text">Andersson Lab</span>
+    </a>
+
+    <button class="menu-button" aria-expanded="false" aria-controls="site-nav" data-menu-button>
+      <span class="visually-hidden">Menu</span>
+      <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+    </button>
+
+    <nav id="site-nav" class="site-nav" aria-label="Main" data-nav>
+      <ul>
+        {
+          navigation.map((item) => (
+            <li>
+              <a
+                href={url(item.href)}
+                class:list={{ highlight: item.highlight }}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--header-height);
+    background: rgb(255 255 255 / 0.92);
+    backdrop-filter: saturate(1.6) blur(12px);
+    -webkit-backdrop-filter: saturate(1.6) blur(12px);
+    border-bottom: 1px solid transparent;
+    transition:
+      border-color 0.25s,
+      box-shadow 0.25s;
+  }
+  /* a thin line appears once the page is scrolled */
+  .site-header.is-scrolled {
+    border-bottom-color: var(--line);
+    box-shadow: 0 4px 18px rgb(var(--shadow-color) / 0.05);
+  }
+  .header-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--navy);
+  }
+  .brand img {
+    height: 36px;
+    width: auto;
+  }
+  .brand-text {
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .site-nav ul {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .site-nav a {
+    position: relative;
+    display: block;
+    padding: 0.55rem 0.9rem;
+    font-size: 0.95rem;
+    font-weight: 550;
+    color: var(--navy);
+    text-decoration: none;
+    border-radius: 999px;
+    transition: background-color 0.2s;
+  }
+  .site-nav a:hover {
+    background: var(--tint);
+  }
+  .site-nav a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 0.9rem;
+    right: 0.9rem;
+    bottom: 0.2rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--blue-bright);
+  }
+
+  /* "Contact" as a small outlined button, the call to action of the header */
+  .site-nav a.highlight {
+    margin-left: 0.5rem;
+    border: 1.5px solid var(--navy);
+  }
+  .site-nav a.highlight:hover,
+  .site-nav a.highlight[aria-current='page'] {
+    background: var(--navy);
+    color: var(--white);
+  }
+  .site-nav a.highlight[aria-current='page']::after {
+    display: none;
+  }
+
+  .menu-button {
+    display: none;
+  }
+
+  /* Phones and small tablets: the menu folds into a button */
+  @media (max-width: 960px) {
+    .menu-button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      cursor: pointer;
+    }
+    .menu-icon {
+      display: grid;
+      gap: 5px;
+    }
+    .menu-icon span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--navy);
+      transition:
+        transform 0.25s,
+        opacity 0.25s;
+    }
+    .menu-button[aria-expanded='true'] .menu-icon span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+    .menu-button[aria-expanded='true'] .menu-icon span:nth-child(2) {
+      opacity: 0;
+    }
+    .menu-button[aria-expanded='true'] .menu-icon span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    .site-nav {
+      position: absolute;
+      top: var(--header-height);
+      left: 0;
+      right: 0;
+      background: var(--white);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 12px 24px rgb(var(--shadow-color) / 0.08);
+      padding: 0.5rem clamp(1.25rem, 0.5rem + 3vw, 2.5rem) 1.25rem;
+      display: none;
+    }
+    .site-nav.is-open {
+      display: block;
+    }
+    .site-nav ul {
+      flex-direction: column;
+    }
+    .site-nav a {
+      font-size: 1.1rem;
+      padding: 0.8rem 0.25rem;
+      border-radius: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .site-nav a:hover {
+      background: none;
+    }
+    .site-nav a.highlight {
+      margin: 1rem 0 0;
+      text-align: center;
+      border-radius: 999px;
+      border-bottom: 1.5px solid var(--navy);
+    }
+    .site-nav a[aria-current='page']:not(.highlight) {
+      color: var(--blue);
+    }
+    .site-nav a[aria-current='page']::after {
+      display: none;
+    }
+    .brand-text {
+      font-size: 1rem;
+    }
+  }
+</style>
+
+<script>
+  // Line under the header once the page is scrolled
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Phone menu: open and close
+  const button = document.querySelector<HTMLButtonElement>('[data-menu-button]');
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  button?.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(open));
+    nav?.classList.toggle('is-open', open);
+  });
+</script>

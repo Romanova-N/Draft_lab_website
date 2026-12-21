@@ -1,0 +1,74 @@
+---
+// The line under a visual that shows a topic's summary while the topic is hovered.
+// Without hover it shows a hint. Used by the topic visuals.
+import { hoverRules } from '../../lib/topic-viz';
+
+interface Props {
+  root: string; // class of the visual's outer element
+  hint: string;
+  items: { id: string; title: string; text: string; color: string }[];
+}
+const { root, hint, items } = Astro.props;
+const ids = items.map((i) => i.id);
+const css = [
+  hoverRules(root, ids, 'data-topic', 'data-detail', 'display:flex'),
+  `.${root}:has([data-topic]:is(:hover,:focus-visible)) .detail-hint{display:none}`,
+].join('\n');
+---
+
+<div class="detail" aria-hidden="true">
+  <p class="detail-hint">{hint}</p>
+  {
+    items.map((i) => (
+      <p class="detail-item" data-detail={i.id}>
+        <span class="swatch" style={`background:${i.color}`} />
+        <span>
+          <strong>{i.title}.</strong> {i.text}
+        </span>
+      </p>
+    ))
+  }
+</div>
+<Fragment set:html={`<style>${css}</style>`} />
+
+<style>
+  .detail {
+    min-height: 3rem;
+    max-width: 46rem;
+    margin: 0.5rem auto 0;
+    text-align: center;
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+  p {
+    margin: 0;
+  }
+  .detail-item {
+    display: none;
+    gap: 0.6rem;
+    align-items: baseline;
+    justify-content: center;
+    text-align: left;
+    animation: fade 0.25s ease;
+  }
+  .detail-item strong {
+    color: var(--navy);
+  }
+  .swatch {
+    flex: 0 0 10px;
+    height: 10px;
+    border-radius: 50%;
+    transform: translateY(-1px);
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+  @media (hover: none), (max-width: 640px) {
+    .detail {
+      display: none;
+    }
+  }
+</style>

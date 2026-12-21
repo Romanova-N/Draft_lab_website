@@ -1,0 +1,97 @@
+---
+import { getCollection, getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+import PersonCard from '../components/PersonCard.astro';
+import OriginsMap from '../components/OriginsMap.astro';
+
+const site = (await getEntry('site', 'site'))!.data;
+// The PI first (order 1), then everyone alphabetically by surname (the last word of the name unless `surname` is set)
+const surname = (p: { name: string; surname?: string }) => p.surname ?? p.name.split(' ').at(-1) ?? p.name;
+const team = (await getCollection('team')).sort(
+  (a, b) => a.data.order - b.data.order || surname(a.data).localeCompare(surname(b.data)),
+);
+const alumni = await getCollection('alumni');
+---
+
+<BaseLayout title="Team" description={site.labIntro}>
+  <PageHeader eyebrow="Team" title="The people behind the science" intro={site.labIntro} />
+
+  <Section>
+    <div class="team-grid">
+      {team.map((person) => <PersonCard person={person} />)}
+    </div>
+    <OriginsMap people={team} prompt={site.originsPrompt} />
+  </Section>
+
+  <Section tone="tint" eyebrow="Alumni" title="Where our alumni are now" intro="Former staff members, postdoctoral researchers and PhD students.">
+    <ul class="alumni">
+      {
+        alumni.map((a) => (
+          <li data-reveal>
+            <span class="alum-name">{a.data.name}</span>
+            <span class="alum-period">{a.data.period}</span>
+            {a.data.now && <span class="alum-now">Now: {a.data.now}</span>}
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+</BaseLayout>
+
+<style>
+  .team-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(1.5rem, 1rem + 1.5vw, 2.5rem) var(--gap);
+  }
+  .alumni {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem var(--gap);
+  }
+  .alumni li {
+    display: flex;
+    flex-direction: column;
+    padding: 1.1rem 1.25rem;
+    background: var(--white);
+    border-radius: var(--radius-sm);
+  }
+  :global(:root[data-tint='white']) .alumni li {
+    border: 1px solid var(--line);
+  }
+  .alum-name {
+    font-weight: 650;
+    color: var(--navy);
+  }
+  .alum-period {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+  .alum-now {
+    font-size: 0.9rem;
+    color: var(--blue);
+    margin-top: 0.25rem;
+  }
+  @media (max-width: 1000px) {
+    .team-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .alumni {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 640px) {
+    .team-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem 1rem;
+    }
+    .alumni {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

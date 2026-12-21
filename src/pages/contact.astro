@@ -1,0 +1,110 @@
+---
+import { getEntry } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageHeader from '../components/PageHeader.astro';
+import Section from '../components/Section.astro';
+
+const site = (await getEntry('site', 'site'))!.data;
+
+// Google Maps: an embedded map with a pin on the building (no API key needed), and a link to open it in Google Maps
+const place = encodeURIComponent(site.mapQuery);
+const mapEmbed = `https://www.google.com/maps?q=${place}&z=16&output=embed`;
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${place}`;
+---
+
+<BaseLayout title="Contact" description="Contact the Andersson Lab at Karolinska Institutet: collaborations, visits and open positions.">
+  <PageHeader
+    eyebrow="Contact"
+    title="Get in touch"
+    intro="For research collaborations, visits and general lab-related enquiries, please contact us by email."
+  />
+
+  <Section>
+    <div class="contact-grid">
+      <div data-reveal>
+        <span class="eyebrow">Join us</span>
+        <h2>Want to be part of the crew?</h2>
+        <p class="lead">{site.joinText}</p>
+        <a class="btn btn-primary" href={`mailto:${site.email}`}>Send us an email <span class="arrow">→</span></a>
+      </div>
+      <dl class="details" data-reveal>
+        <div><dt>Email</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
+        <div><dt>Department</dt><dd>{site.department}</dd></div>
+        <div><dt>Location</dt><dd>{site.institution}<br />{site.location}<br />{site.address}</dd></div>
+      </dl>
+    </div>
+  </Section>
+
+  <!-- Map -->
+  <Section tone="tint" eyebrow="Find us" title="Visit us at BioMedicum">
+    <div class="map" data-reveal>
+      <iframe src={mapEmbed} title={`Map showing ${site.location}, ${site.address}`} loading="lazy"></iframe>
+    </div>
+    <p class="map-links">
+      {site.address} · <a class="more" href={mapLink}>Open in Google Maps</a>
+    </p>
+  </Section>
+</BaseLayout>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: clamp(2rem, 1rem + 4vw, 5rem);
+    align-items: start;
+  }
+  .contact-grid .lead {
+    margin-bottom: 2rem;
+  }
+  .details {
+    margin: 0;
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+    border-radius: var(--radius);
+    background: var(--navy);
+  }
+  dt {
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--blue-bright);
+    margin-bottom: 0.25rem;
+  }
+  dd {
+    margin: 0;
+    color: var(--white);
+  }
+  dd a {
+    color: var(--white);
+  }
+  /* the map keeps a wide shape on desktop and becomes taller on phones */
+  .map {
+    aspect-ratio: 16 / 7;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--white);
+    border: 1px solid var(--line);
+  }
+  .map iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+  }
+  .map-links {
+    margin: 0.9rem 0 0;
+    color: var(--muted);
+  }
+  @media (max-width: 640px) {
+    .map {
+      aspect-ratio: 4 / 3;
+    }
+  }
+  @media (max-width: 900px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

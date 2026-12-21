@@ -1,0 +1,163 @@
+---
+// TEMPORARY: a left/right slider that compares the remaining ideas for showing the research topics on the home page.
+// After the choice, only the chosen visual stays on the page and this slider is deleted.
+import TopicUmap from './TopicUmap.astro';
+import MethodsFlow from './MethodsFlow.astro';
+
+const options = [
+  { name: 'UMAP', note: 'Topics as clusters; hover one to see the methods, click to read more.' },
+  { name: 'Topics and methods', note: 'Each research topic and the methods it uses.' },
+];
+---
+
+<div class="slider" data-slider>
+  <div class="track" data-track tabindex="0" aria-label="Ways to show our research topics">
+    {
+      options.map((o, i) => (
+        <section class="slide" aria-label={`Option ${i + 1} of ${options.length}: ${o.name}`}>
+          <header class="slide-head">
+            <span class="badge">Option {i + 1} / {options.length}</span>
+            <strong>{o.name}</strong>
+            <span class="note">{o.note}</span>
+          </header>
+          {i === 0 && <TopicUmap />}
+          {i === 1 && <MethodsFlow />}
+        </section>
+      ))
+    }
+  </div>
+
+  <div class="controls">
+    <button class="arrow" data-prev aria-label="Previous option">←</button>
+    <div class="dots">
+      {options.map((o, i) => <button class="dot" data-dot={i} aria-label={`Show option ${i + 1}: ${o.name}`} />)}
+    </div>
+    <button class="arrow" data-next aria-label="Next option">→</button>
+  </div>
+</div>
+
+<style>
+  /* the controls row sits above the slides */
+  .slider {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+  .track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    outline: none;
+  }
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+  .slide {
+    flex: 0 0 100%;
+    scroll-snap-align: start;
+    min-width: 0;
+    padding-inline: 0.5rem;
+  }
+  .slide-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: center;
+    gap: 0.4rem 0.75rem;
+    margin-bottom: 0.5rem;
+    text-align: center;
+  }
+  .badge {
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+  .slide-head strong {
+    color: var(--navy);
+  }
+  .note {
+    font-size: var(--text-sm);
+    color: var(--muted);
+  }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    order: -1;
+    margin-bottom: 0.75rem;
+  }
+  .arrow {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    border: 1.5px solid var(--navy);
+    background: var(--white);
+    color: var(--navy);
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+  .arrow:hover {
+    background: var(--navy);
+    color: var(--white);
+  }
+  .arrow:disabled {
+    opacity: 0.3;
+    cursor: default;
+    background: var(--white);
+    color: var(--navy);
+  }
+  .dots {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border-radius: 999px;
+    border: 0;
+    background: var(--line);
+    cursor: pointer;
+    transition:
+      width 0.25s,
+      background-color 0.25s;
+  }
+  .dot[aria-current='true'] {
+    width: 28px;
+    background: var(--navy);
+  }
+</style>
+
+<script>
+  // Slider buttons and dots; the slides can also be swiped or scrolled sideways
+  document.querySelectorAll<HTMLElement>('[data-slider]').forEach((slider) => {
+    const track = slider.querySelector<HTMLElement>('[data-track]')!;
+    const dots = [...slider.querySelectorAll<HTMLButtonElement>('[data-dot]')];
+    const prev = slider.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = slider.querySelector<HTMLButtonElement>('[data-next]')!;
+    const current = () => Math.round(track.scrollLeft / track.clientWidth);
+    const go = (i: number) => track.scrollTo({ left: i * track.clientWidth });
+    const update = () => {
+      const i = current();
+      dots.forEach((d, k) => d.setAttribute('aria-current', String(k === i)));
+      prev.disabled = i === 0;
+      next.disabled = i === dots.length - 1;
+    };
+    prev.addEventListener('click', () => go(current() - 1));
+    next.addEventListener('click', () => go(current() + 1));
+    dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') go(current() + 1);
+      if (e.key === 'ArrowLeft') go(current() - 1);
+    });
+    track.addEventListener('scroll', update, { passive: true });
+    update();
+  });
+</script>

@@ -1,0 +1,182 @@
+---
+// Research topics (left) flowing into the methods they use (right), as a Sankey diagram.
+// Hovering a topic or a method (bar or label) highlights its connections; topics link to the Research page.
+import { getCollection } from 'astro:content';
+import { url } from '../../lib/url';
+import { topicColors, methods, topicMethods } from '../../lib/topic-viz';
+
+const root = 'viz-flow';
+const W = 1000;
+const H = 500;
+const unit = 26; // height of one connection
+const leftX = 300;
+const rightX = 700;
+const barW = 12;
+
+// Topics in an order that keeps the flows from crossing much
+const topicOrder = ['in-utero-genetics', 'lineage-tracing', 'inner-ear-regeneration', 'alagille-notch', 'mirna-mrna-targeting'];
+const topics = (await getCollection('research'))
+  .filter((t) => topicMethods[t.id])
+  .sort((a, b) => topicOrder.indexOf(a.id) - topicOrder.indexOf(b.id));
+
+const links = topics.flatMap((t) => topicMethods[t.id].map((m) => ({ topic: t.id, method: m })));
+const usedMethods = methods.filter((m) => links.some((l) => l.method === m.id));
+
+// Stack the bars on each side, spread over the full height
+function stack<T extends { id: string }>(items: T[], count: (id: string) => number) {
+  const total = links.length * unit;
+  const gap = items.length > 1 ? (H - 40 - total) / (items.length - 1) : 0;
+  let y = 20;
+  return items.map((item) => {
+    const h = count(item.id) * unit;
+    const node = { ...item, y, h };
+    y += h + gap;
+    return node;
+  });
+}
+const left = stack(
+  topics.map((t) => ({ id: t.id, title: t.data.title, href: url(`/research/#${t.id}`), color: topicColors[t.id] ?? '#870052' })),
+  (id) => links.filter((l) => l.topic === id).length,
+);
+const right = stack(usedMethods, (id) => links.filter((l) => l.method === id).length);
+
+// Each connection gets its own slot on both bars, ordered to avoid crossings
+const slotLeft: Record<string, number> = {};
+const slotRight: Record<string, number> = {};
+const bands = links
+  .map((l) => ({ ...l, li: left.findIndex((n) => n.id === l.topic), ri: right.findIndex((n) => n.id === l.method) }))
+  .sort((a, b) => a.li - b.li || a.ri - b.ri)
+  .map((l) => ({ ...l, y0: left[l.li].y + (slotLeft[l.topic] = (slotLeft[l.topic] ?? -1) + 1) * unit }))
+  .sort((a, b) => a.ri - b.ri || a.li - b.li)
+  .map((l) => {
+    const y1 = right[l.ri].y + (slotRight[l.method] = (slotRight[l.method] ?? -1) + 1) * unit;
+    const x0 = leftX + barW;
+    const x1 = rightX;
+    const xm = (x0 + x1) / 2;
+    const d = `M${x0} ${l.y0}C${xm} ${l.y0} ${xm} ${y1} ${x1} ${y1}L${x1} ${y1 + unit}C${xm} ${y1 + unit} ${xm} ${l.y0 + unit} ${x0} ${l.y0 + unit}Z`;
+    return { ...l, d, color: left[l.li].color };
+  });
+
+// Hover a topic or a method: its bands light up, the others fade
+const ids = [...left.map((n) => n.id), ...right.map((n) => n.id)];
+const on = (id: string) => `.${root}:has([data-node="${id}"]:is(:hover,:focus-visible))`;
+const css = ids
+  .map(
+    (id) =>
+      `${on(id)} .band:not([data-m="${id}"],[data-t="${id}"]){opacity:.08}` +
+      `${on(id)} .band:is([data-m="${id}"],[data-t="${id}"]){opacity:.85}` +
+      `${on(id)} .label[data-node="${id}"]{color:var(--navy);font-weight:700}`,
+  )
+  .join('\n');
+---
+
+<div class:list={['flow', root]} data-reveal>
+  <div class="plot">
+    <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Our research topics and the methods they use">
+      {bands.map((b, i) => <path class="band" d={b.d} data-m={b.method} data-t={b.topic} style={`fill:${b.color};--i:${i}`} />)}
+      {
+        left.map((n) => (
+          <a class="node" href={n.href} data-node={n.id} aria-label={n.title}>
+            <rect x={leftX} y={n.y} width={barW} height={n.h} rx="3" style={`fill:${n.color}`} />
+          </a>
+        ))
+      }
+      {
+        right.map((n) => (
+          <g class="node method" data-node={n.id}>
+            <rect x={rightX} y={n.y} width={barW} height={n.h} rx="3" />
+          </g>
+        ))
+      }
+    </svg>
+    {
+      left.map((n) => (
+        <a class="label left" href={n.href} data-node={n.id} style={`left:${((leftX - 12) / W) * 100}%;top:${((n.y + n.h / 2) / H) * 100}%`}>
+          {n.title}
+        </a>
+      ))
+    }
+    {
+      right.map((n) => (
+        <span class="label right" data-node={n.id} style={`left:${((rightX + barW + 12) / W) * 100}%;top:${((n.y + n.h / 2) / H) * 100}%`}>
+          {n.label}
+        </span>
+      ))
+    }
+    <span class="column-title" style={`left:${((leftX + barW / 2) / W) * 100}%`}>Research topics</span>
+    <span class="column-title" style={`left:${((rightX + barW / 2) / W) * 100}%`}>Methods</span>
+  </div>
+</div>
+<Fragment set:html={`<style>${css}</style>`} />
+
+<style>
+  .plot {
+    position: relative;
+    max-width: 940px;
+    margin-inline: auto;
+    padding-top: 1.5rem;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .band {
+    opacity: 0.35;
+    transition: opacity 0.3s;
+  }
+  .node {
+    cursor: pointer;
+    outline: none;
+  }
+  .node.method {
+    cursor: default;
+  }
+  .method rect {
+    fill: var(--navy);
+  }
+  .label {
+    position: absolute;
+    transform: translate(0, -50%);
+    max-width: 29%;
+    font-size: clamp(0.62rem, 0.45rem + 0.6vw, 0.9rem);
+    line-height: 1.2;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .label.left {
+    transform: translate(-100%, -50%);
+    text-align: right;
+    font-weight: 650;
+    color: var(--navy);
+  }
+  .label.left:hover {
+    text-decoration: underline;
+  }
+  .label.right {
+    font-weight: 550;
+    color: var(--text);
+  }
+  .column-title {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .flow.is-visible .band {
+      animation: flow-in 0.7s ease backwards;
+      animation-delay: calc(var(--i) * 50ms);
+    }
+  }
+  @keyframes flow-in {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

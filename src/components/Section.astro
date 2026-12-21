@@ -1,0 +1,74 @@
+---
+// A full-width band of the page with an optional label, heading and intro text.
+// tone: 'white' | 'tint' (light colour) | 'dark' (dark blue)
+interface Props {
+  tone?: 'white' | 'tint' | 'dark';
+  eyebrow?: string;
+  title?: string;
+  intro?: string;
+  id?: string;
+  narrow?: boolean; // limits the heading block to reading width
+  compact?: boolean; // less space above, below and under the heading, for short sections
+}
+const { tone = 'white', eyebrow, title, intro, id, narrow = true, compact = false } = Astro.props;
+---
+
+<section class:list={['section', `tone-${tone}`, { compact }]} id={id}>
+  <div class="container">
+    {
+      (eyebrow || title || intro) && (
+        <div class:list={['section-head', { narrow }]} data-reveal>
+          {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+          {title && <h2>{title}</h2>}
+          {intro && <p class="lead">{intro}</p>}
+        </div>
+      )
+    }
+    <slot />
+  </div>
+</section>
+
+<style>
+  .section {
+    padding-block: var(--space-section);
+  }
+  .tone-tint {
+    background: var(--tint);
+  }
+  /* when the light colour is white, a thin line keeps neighbouring sections apart */
+  :global(:root[data-tint='white']) .tone-tint {
+    border-block: 1px solid var(--line);
+  }
+  .tone-dark {
+    background: var(--navy);
+    color: rgb(255 255 255 / 0.85);
+  }
+  .tone-dark :global(h2),
+  .tone-dark :global(h3) {
+    color: var(--white);
+  }
+  .tone-dark :global(.eyebrow) {
+    color: var(--blue-bright);
+  }
+  .tone-dark :global(.lead) {
+    color: rgb(255 255 255 / 0.75);
+  }
+  .tone-dark :global(a:not(.btn)) {
+    color: var(--white);
+  }
+  .section-head {
+    margin-bottom: clamp(1.5rem, 1.25rem + 1vw, 2.25rem);
+  }
+  .section-head.narrow {
+    max-width: 46rem;
+  }
+  .section-head .lead {
+    margin-bottom: 0;
+  }
+  .compact {
+    padding-block: clamp(2rem, 1.5rem + 1.5vw, 3rem);
+  }
+  .compact .section-head {
+    margin-bottom: clamp(1rem, 0.9rem + 0.5vw, 1.4rem);
+  }
+</style>

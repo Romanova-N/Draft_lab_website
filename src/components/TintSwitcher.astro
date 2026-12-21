@@ -1,0 +1,102 @@
+---
+// Only shown in the local preview (npm run dev), never on the published site:
+// switches the colour palette and the light section colour so the candidates can be compared.
+const palettes = [
+  { id: 'lab', label: 'Lab blue' },
+  { id: 'ki-plum', label: 'KI plum' },
+  { id: 'ki-teal', label: 'KI teal' },
+];
+const tints = [
+  { id: 'blue', label: 'Light blue' },
+  { id: 'grey', label: 'Grey' },
+  { id: 'warm', label: 'Light orange' },
+  { id: 'white', label: 'White' },
+];
+// TEMPORARY: two layouts of the News page
+const newsLayouts = [
+  { id: 'stream', label: 'Stream' },
+  { id: 'highlights', label: 'Highlights of the year' },
+];
+---
+
+<div class="switcher" aria-label="Compare colours (preview only)">
+  <div class="row" role="group" aria-label="Palette">
+    <span>Palette</span>
+    {palettes.map((p) => <button data-choice="palette" data-value={p.id}>{p.label}</button>)}
+  </div>
+  <div class="row" role="group" aria-label="Light colour">
+    <span>Light colour</span>
+    {tints.map((t) => <button data-choice="tint" data-value={t.id}>{t.label}</button>)}
+  </div>
+  <div class="row" role="group" aria-label="News page layout">
+    <span>News</span>
+    {newsLayouts.map((n) => <button data-choice="news" data-value={n.id}>{n.label}</button>)}
+  </div>
+</div>
+
+<style>
+  .switcher {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 100;
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.5rem 0.6rem;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+  }
+  .row span {
+    width: 5.5rem;
+  }
+  button {
+    border: 1px solid var(--line);
+    background: var(--white);
+    border-radius: 999px;
+    padding: 0.3rem 0.65rem;
+    font: inherit;
+    color: var(--navy);
+    cursor: pointer;
+  }
+  button[aria-pressed='true'] {
+    background: var(--navy);
+    border-color: var(--navy);
+    color: var(--white);
+  }
+  @media (max-width: 600px) {
+    .switcher {
+      left: 0.5rem;
+      right: 0.5rem;
+      bottom: 0.5rem;
+    }
+    .row span {
+      width: 100%;
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-choice]');
+  const apply = (choice: string, value: string) => {
+    root.dataset[choice] = value;
+    localStorage.setItem(`preview-${choice}`, value);
+    buttons.forEach((b) => {
+      if (b.dataset.choice === choice) b.setAttribute('aria-pressed', String(b.dataset.value === value));
+    });
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.choice!, b.dataset.value!)));
+  apply('palette', localStorage.getItem('preview-palette') ?? 'lab');
+  apply('tint', localStorage.getItem('preview-tint') ?? 'blue');
+  apply('news', localStorage.getItem('preview-news') ?? 'stream');
+</script>

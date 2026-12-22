@@ -2,6 +2,11 @@
 
 Dated log of decisions and changes, newest first. Short entries; details belong in the code or `HANDOFF.md`.
 
+## 2026-12-22 (Home picture: redrawn paw prints)
+
+- `steps_fixed.png` (from me) replaces the home drawing: same drawing with redrawn paw prints, cropped the same way
+  (tight around the drawing, stray dot below removed) into `src/assets/home/mouse-cell-trail.png`.
+
 ## 2026-12-22 (Fix: wide project picture on phones)
 
 - Project 02 (wide picture) stayed in two columns on phones, because its column rule outranked the phone rule. The

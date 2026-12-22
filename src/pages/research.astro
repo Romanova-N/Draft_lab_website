@@ -204,12 +204,15 @@ const topicsWithContent = await Promise.all(
   .project.flip {
     grid-template-columns: 7fr 5fr;
   }
-  /* imageWide: a detailed figure gets the wider column and is shown in its own shape, without a frame margin */
-  .project.wide {
-    grid-template-columns: 7fr 5fr;
-  }
-  .project.wide.flip {
-    grid-template-columns: 5fr 7fr;
+  /* imageWide: a detailed figure gets the wider column (side by side only; on phones the picture is on top as
+     everywhere) and is shown in its own shape, without a frame margin */
+  @media (min-width: 901px) {
+    .project.wide {
+      grid-template-columns: 7fr 5fr;
+    }
+    .project.wide.flip {
+      grid-template-columns: 5fr 7fr;
+    }
   }
   .project.wide :global(.media) {
     aspect-ratio: auto;
